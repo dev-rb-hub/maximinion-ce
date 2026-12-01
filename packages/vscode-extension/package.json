@@ -406,7 +406,7 @@
   "devDependencies": {
     "@maximinion/refiner": "^0.2.3",
     "@types/jest": "^30.0.0",
-    "@types/vscode": "^1.145.0",
+    "@types/vscode": "^1.74.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vscode/vsce": "^4.1.0",
     "esbuild": "^0.28.2",
