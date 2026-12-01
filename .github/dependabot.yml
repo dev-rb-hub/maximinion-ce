@@ -22,3 +22,6 @@ updates:
       npm-dependencies:
         patterns:
           - "*"
+    ignore:
+      # Must stay <= engines.vscode (^1.74.0) or `vsce package` fails.
+      - dependency-name: "@types/vscode"
