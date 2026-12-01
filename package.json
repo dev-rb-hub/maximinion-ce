@@ -26,6 +26,7 @@
   "author": "",
   "license": "MIT",
   "overrides": {
-    "minimatch": "11.0.1"
+    "minimatch": "^11.0.5",
+    "glob": "^14.0.6"
   }
 }

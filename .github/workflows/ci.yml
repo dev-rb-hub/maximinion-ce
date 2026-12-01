@@ -19,9 +19,9 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        # Floor (engines >=18) + latest — the 20.x midpoint adds little marginal
-        # coverage once both ends of the supported range pass.
-        node-version: [18.x, 22.x]
+        # Dev tooling (glob 14 / minimatch 11, pinned for security fixes) needs
+        # Node >=20, so CI tests the oldest and newest tooling-compatible runtimes.
+        node-version: [20.x, 22.x]
     steps:
       - uses: actions/checkout@v7
 
