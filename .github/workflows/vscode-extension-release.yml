@@ -6,22 +6,26 @@ name: VS Code Extension Release
 #   2. action=publish: no rebuild. Downloads that prerelease's VSIX, verifies its
 #      provenance (this workflow, main, the tagged commit) and version, then
 #      publishes it after vscode-marketplace environment approval.
+# action=verify-publishing is a dry run that only checks the Marketplace Trusted
+# Publishing policy; it publishes nothing and ignores the version input.
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Semantic version (for example, 0.1.1)
-        required: true
+        description: Semantic version (for example, 0.1.1); not used by verify-publishing
+        required: false
+        default: ''
         type: string
       action:
-        description: package builds a VSIX for testing; publish ships that tested VSIX unchanged
+        description: package builds a VSIX for testing; publish ships that tested VSIX unchanged; verify-publishing checks Marketplace credentials without publishing
         required: true
         default: package
         type: choice
         options:
           - package
           - publish
+          - verify-publishing
 
 permissions:
   contents: read
@@ -99,6 +103,47 @@ jobs:
             --notes "$notes" \
             --prerelease
 
+  # Dry run of Marketplace Trusted Publishing: proves the policy accepts this workflow
+  # and environment by exchanging the OIDC token for a credential. Publishes nothing and
+  # creates no tag or release.
+  verify-publishing:
+    if: ${{ inputs.action == 'verify-publishing' && github.actor == 'dev-rb-hub' && github.triggering_actor == 'dev-rb-hub' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: vscode-marketplace
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Exchange OIDC token with the Marketplace
+        working-directory: packages/vscode-extension
+        run: |
+          set -euo pipefail
+          publisher=$(jq -r .publisher package.json)
+          oidc=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=marketplace.visualstudio.com" | jq -r .value)
+          echo "::add-mask::$oidc"
+          response=$(curl -sS -w '\n%{http_code}' -X POST \
+            -H "Authorization: FederatedToken $oidc" \
+            -H 'Content-Type: application/json' -H 'User-Agent: vsce' \
+            -d "$(jq -nc --arg p "$publisher" '{publisherName: $p}')" \
+            'https://marketplace.visualstudio.com/_apis/gallery/token?api-version=7.2-preview.1')
+          status=${response##*$'\n'}
+          body=${response%$'\n'*}
+          if [ "$status" != "200" ]; then
+            echo "::error::Marketplace token exchange for publisher '$publisher' failed with HTTP $status: $(echo "$body" | jq -r '.message // .' | head -c 500)"
+            exit 1
+          fi
+          cred=$(echo "$body" | jq -r .credential)
+          if [ -z "$cred" ] || [ "$cred" = "null" ]; then
+            echo "::error::Marketplace returned no credential"
+            exit 1
+          fi
+          echo "::add-mask::$cred"
+          echo "Trusted Publishing is configured: the Marketplace issued a credential for '$publisher'. Nothing was published."
+
   publish:
     if: ${{ inputs.action == 'publish' && github.actor == 'dev-rb-hub' && github.triggering_actor == 'dev-rb-hub' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
@@ -107,6 +152,7 @@ jobs:
       contents: write
       deployments: write
       attestations: read
+      id-token: write
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -158,17 +204,14 @@ jobs:
           fi
           echo "Publishing $file from $commit, SHA-256 $(sha256sum "release-artifacts/$file" | cut -d' ' -f1)"
 
+      # Marketplace Trusted Publishing: vsce exchanges this job's GitHub OIDC token for a
+      # short-lived Marketplace credential, per the policy on the maximinion publisher
+      # (repo, this workflow file and the vscode-marketplace environment). No stored secret.
       - name: Publish tested VSIX
         working-directory: packages/vscode-extension
         env:
           EXTENSION_VERSION: ${{ inputs.version }}
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: |
-          if [[ -z "$VSCE_PAT" ]]; then
-            echo "::error::Configure the VSCE_PAT secret on the vscode-marketplace environment before publishing"
-            exit 1
-          fi
-          npx vsce publish --packagePath "release-artifacts/maximinion-$EXTENSION_VERSION.vsix" --no-dependencies
+        run: npx vsce publish --oidc --packagePath "release-artifacts/maximinion-$EXTENSION_VERSION.vsix" --no-dependencies
 
       # Flips the prerelease created by the package job to a full release,
       # so the GitHub Release status always reflects Marketplace truth.
