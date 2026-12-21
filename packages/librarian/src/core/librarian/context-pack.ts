@@ -5,7 +5,6 @@
  */
 
 import * as path from 'path';
-import { estimateTokenCountByChars } from '@maximinion/refiner';
 
 export interface SourceFile {
   /** Workspace-relative path with `/` separators, for example `src/index.ts`. */
@@ -187,7 +186,7 @@ export function rankFiles(files: SourceFile[], options: RankFilesOptions = {}): 
       path: p,
       rank: 0,
       score: max > 0 ? scores[i] / max : 0,
-      tokens: file.tokens ?? estimateTokenCountByChars(file.content, CHARS_PER_TOKEN),
+      tokens: file.tokens ?? Math.ceil(file.content.length / CHARS_PER_TOKEN),
       imports: imports[i],
       importedBy: importedBy[i],
       reason: describe({ imports: imports[i], importedBy: importedBy[i] }),
