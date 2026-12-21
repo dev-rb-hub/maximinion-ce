@@ -156,6 +156,15 @@ const ranked = rankFiles(files);
 const { selected, totalTokens, method } = selectWithinBudget(ranked, 8000);
 ```
 
+### `findImportCycles(files): string[][]`
+
+Groups of files that import each other, directly or through other files (strongly connected components of the import graph with more than one file; iterative Tarjan, so deep chains cannot overflow the stack). Takes `rankFiles()` output or any `{ path, imports }` list.
+
+```typescript
+const cycles = findImportCycles(rankFiles(files));
+// [['src/a.ts', 'src/b.ts']]
+```
+
 ## CLI Usage
 
 The Librarian has no CLI; use the programmatic API:

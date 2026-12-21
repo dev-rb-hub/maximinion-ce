@@ -4,7 +4,7 @@ import { RankedFile, rankFiles, SourceFile } from '@maximinion/librarian';
 import { readForScan, ScanSkipReason } from '../guard/workspace-reader';
 import { formatTokens } from '../payload';
 import { createIgnoreMatcher, IGNORE_FILE } from './ignore';
-import { ContextPackPlan, folderPrefixes, packTokens, PackEntry, selectPack } from './plan';
+import { ContextPackPlan, describeBudget, folderPrefixes, folderRelativePath, packTokens, PackEntry, selectPack } from './plan';
 
 export const DEFAULT_INCLUDE = '**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}';
 export const DEFAULT_MAX_FILES = 2000;
@@ -20,7 +20,7 @@ export interface ContextPackSettings {
 }
 
 const SKIP_LABELS: Record<ScanSkipReason | 'ignored', string> = {
-  ignored: `in ${IGNORE_FILE}`,
+  ignored: `listed in ${IGNORE_FILE}`,
   sensitive: 'credential files',
   'too-large': 'too large',
   binary: 'binary',
@@ -73,7 +73,11 @@ async function scanWorkspace(settings: ContextPackSettings): Promise<ScanState> 
       skip('outside-workspace');
       continue;
     }
-    const relative = path.posix.relative(folder.uri.path, uri.path);
+    const relative = folderRelativePath(folder.uri.path, uri.path);
+    if (relative === undefined) {
+      skip('outside-workspace');
+      continue;
+    }
     if (ignores.get(folder.uri.toString())?.(relative)) {
       skip('ignored');
       continue;
@@ -114,6 +118,9 @@ export class ContextPackProvider implements vscode.TreeDataProvider<PackEntry>, 
 
   private readonly changed = new vscode.EventEmitter<void>();
   public readonly onDidChangeTreeData = this.changed.event;
+  private readonly built = new vscode.EventEmitter<void>();
+  /** Fires after the pack is rebuilt or re-selected. */
+  public readonly onDidBuild = this.built.event;
   private view?: vscode.TreeView<PackEntry>;
   private scan?: ScanState;
   private plan?: ContextPackPlan;
@@ -137,7 +144,7 @@ export class ContextPackProvider implements vscode.TreeDataProvider<PackEntry>, 
     const directory = path.posix.dirname(entry.path);
     const item = new vscode.TreeItem(`${entry.rank}. ${path.posix.basename(entry.path)}`, vscode.TreeItemCollapsibleState.None);
     item.id = entry.path;
-    item.description = `~${formatTokens(entry.tokens)}${directory === '.' ? '' : ` · ${directory}`}`;
+    item.description = `${entry.cycleWith.length > 0 ? '⟳ ' : ''}~${formatTokens(entry.tokens)} tokens${directory === '.' ? '' : ` · ${directory}`}`;
     item.iconPath = entry.included
       ? new vscode.ThemeIcon('pass-filled', new vscode.ThemeColor('testing.iconPassed'))
       : new vscode.ThemeIcon('circle-large-outline');
@@ -147,9 +154,14 @@ export class ContextPackProvider implements vscode.TreeDataProvider<PackEntry>, 
     const tooltip = new vscode.MarkdownString();
     tooltip.appendMarkdown('**').appendText(entry.path).appendMarkdown('**\n\n');
     tooltip.appendText(
-      `Rank ${entry.rank} of ${total} · importance ${entry.score.toFixed(2)} · ~${formatTokens(entry.tokens)} tokens`,
+      `Rank ${entry.rank} of ${total} · importance ${entry.score.toFixed(2)} (1.00 = most imported) · ~${formatTokens(entry.tokens)} tokens`,
     );
-    tooltip.appendMarkdown('\n\n').appendText(entry.reason).appendMarkdown('\n\n').appendText(entry.selection);
+    tooltip.appendMarkdown('\n\n').appendText(`Why: ${entry.reason}.`).appendMarkdown('\n\n').appendText(entry.selection);
+    if (entry.cycleWith.length > 0) {
+      tooltip
+        .appendMarkdown('\n\n')
+        .appendText(`⟳ Import cycle with ${entry.cycleWith.join(', ')}. These files import each other, directly or through others.`);
+    }
     item.tooltip = tooltip;
 
     const uri = this.scan?.uris.get(entry.path);
@@ -192,6 +204,11 @@ export class ContextPackProvider implements vscode.TreeDataProvider<PackEntry>, 
   /** The current pack, rebuilt first if files changed since it was built. */
   public async snapshot(): Promise<PackSnapshot | undefined> {
     if (this.stale || !this.plan) await this.refresh();
+    return this.current();
+  }
+
+  /** The pack as last built, without rebuilding. */
+  public current(): PackSnapshot | undefined {
     const { plan, scan } = this;
     if (!plan || !scan) return undefined;
     return { plan, uriFor: (entry) => scan.uris.get(entry.path) };
@@ -219,6 +236,7 @@ export class ContextPackProvider implements vscode.TreeDataProvider<PackEntry>, 
 
   private render(): void {
     this.changed.fire();
+    this.built.fire();
     if (!this.view || !this.plan || !this.scan) return;
     this.view.message = this.summary(this.plan, this.scan);
   }
@@ -228,15 +246,15 @@ export class ContextPackProvider implements vscode.TreeDataProvider<PackEntry>, 
     const parts: string[] = [];
     if (plan.entries.length === 0) {
       parts.push('No matching files. Check the maximinion.contextPack.include setting.');
-    } else if (plan.method === 'none') {
-      parts.push(`${plan.entries.length} files ranked. Set maximinion.tokenBudget to choose a pack.`);
     } else {
+      parts.push(describeBudget(plan));
+    }
+    if (plan.cycles.length > 0) {
       parts.push(
-        `${plan.includedCount} of ${plan.entries.length} files in the pack, ` +
-          `~${formatTokens(plan.totalTokens)} of ~${formatTokens(plan.budget)} tokens.`,
+        `⟳ ${plan.cycles.length} import cycle${plan.cycles.length === 1 ? '' : 's'} (marked ⟳; see Show Dependency Graph).`,
       );
     }
-    if (scan.skipped.size > 0) parts.push(`Skipped: ${describeSkipped(scan.skipped)}.`);
+    if (scan.skipped.size > 0) parts.push(`Not read: ${describeSkipped(scan.skipped)}.`);
     if (scan.truncated) parts.push(`Only the first ${formatTokens(this.settings().maxFiles)} files were ranked.`);
     return parts.join(' ');
   }
@@ -245,5 +263,6 @@ export class ContextPackProvider implements vscode.TreeDataProvider<PackEntry>, 
     clearTimeout(this.timer);
     this.visibility?.dispose();
     this.changed.dispose();
+    this.built.dispose();
   }
 }

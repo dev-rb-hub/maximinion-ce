@@ -1,8 +1,8 @@
 {
   "name": "maximinion",
   "displayName": "MaxiMinion",
-  "description": "Local-first context guard for AI coding: redact secrets, see token counts, and copy clean, compact code into any AI chat.",
-  "version": "0.4.1",
+  "description": "Local-first context guard for AI coding: redact secrets, see token counts, pack the most important files within your token budget, and see your dependency graph with circular imports highlighted.",
+  "version": "0.5.0",
   "publisher": "maximinion",
   "private": true,
   "license": "MIT",
@@ -22,7 +22,8 @@
   "categories": [
     "AI",
     "Linters",
-    "Other"
+    "Other",
+    "Visualization"
   ],
   "keywords": [
     "ai",
@@ -34,7 +35,11 @@
     "tokens",
     "secrets",
     "redact",
-    "privacy"
+    "privacy",
+    "context-pack",
+    "dependency-graph",
+    "circular-dependencies",
+    "import-cycles"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -115,6 +120,18 @@
         "title": "Refresh Context Pack",
         "category": "MaxiMinion",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "maximinion.setTokenBudget",
+        "title": "Set Token Budget",
+        "category": "MaxiMinion",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "maximinion.showDependencyGraph",
+        "title": "Show Dependency Graph",
+        "category": "MaxiMinion",
+        "icon": "$(type-hierarchy)"
       }
     ],
     "submenus": [
@@ -219,9 +236,19 @@
           "group": "navigation@1"
         },
         {
-          "command": "maximinion.refreshContextPack",
+          "command": "maximinion.showDependencyGraph",
           "when": "view == maximinion.contextPack",
           "group": "navigation@2"
+        },
+        {
+          "command": "maximinion.setTokenBudget",
+          "when": "view == maximinion.contextPack",
+          "group": "navigation@3"
+        },
+        {
+          "command": "maximinion.refreshContextPack",
+          "when": "view == maximinion.contextPack",
+          "group": "navigation@4"
         }
       ]
     },
@@ -341,7 +368,7 @@
             "default": 8000,
             "minimum": 0,
             "order": 1,
-            "markdownDescription": "Estimated token budget for **Copy for AI**, the **Context Pack**, and the status bar token counter. You are warned when a copy exceeds it, the status bar turns amber, and the Context Pack picks the most important files that fit. Set to `0` to disable budget warnings and Context Pack selection.\n\nEstimates use ~4 characters per token; actual counts vary by model. As a guide, many chat models handle 8k–32k tokens of pasted context comfortably."
+            "markdownDescription": "How much code (in estimated tokens, ~4 characters each) **Copy for AI** and the **Context Pack** aim for. `8000` is about 31 KB or 800 lines of code; many chat models handle 8k?32k tokens of pasted code well.\n\n- **Copy for AI** warns when a copy is bigger, and the status bar turns amber.\n- The **Context Pack** picks the most important files that fit.\n\nSet to `0` to turn budget warnings and Context Pack selection off. **MaxiMinion: Set Token Budget** offers common sizes."
           },
           "maximinion.copyForAI.compactWhitespace": {
             "type": "boolean",
@@ -354,25 +381,31 @@
             "default": true,
             "order": 3,
             "markdownDescription": "Show the MaxiMinion token counter (`$(shield) ~N tokens`) in the status bar for the active file or selection. Click it to run **Copy for AI**."
-          },
+          }
+        }
+      },
+      {
+        "title": "Context Pack",
+        "order": 2,
+        "properties": {
           "maximinion.contextPack.include": {
             "type": "string",
             "default": "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
-            "order": 4,
-            "markdownDescription": "Glob of workspace files the **Context Pack** ranks. `node_modules`, `.git`, and build output (`dist`, `out`, `build`, `coverage`) are always skipped, and so is anything listed in a `.maximinionignore` file (gitignore syntax) at the root of a workspace folder.\n\nImports are resolved for TypeScript and JavaScript; other files can be added but are ranked without import links."
+            "order": 1,
+            "markdownDescription": "Which workspace files the **Context Pack** (MaxiMinion sidebar) ranks with the Librarian. How many of them go into the pack is set by `#maximinion.tokenBudget#` (or **MaxiMinion: Set Token Budget**).\n\n`node_modules`, `.git`, and build output (`dist`, `out`, `build`, `coverage`) are always skipped, and so is anything listed in a `.maximinionignore` file (gitignore syntax) at the root of a workspace folder.\n\nImports are resolved for TypeScript and JavaScript; other files can be added but are ranked without import links."
           },
           "maximinion.contextPack.maxFiles": {
             "type": "number",
             "default": 2000,
             "minimum": 1,
-            "order": 5,
+            "order": 2,
             "markdownDescription": "Most files the **Context Pack** reads and ranks. Credential files, binaries, and files over 512 KB are never read."
           }
         }
       },
       {
         "title": "Secret Protection",
-        "order": 2,
+        "order": 3,
         "properties": {
           "maximinion.secretScrubbing.enabled": {
             "type": "boolean",
@@ -401,7 +434,7 @@
       },
       {
         "title": "Refiner",
-        "order": 3,
+        "order": 4,
         "properties": {
           "maximinion.entropyScoring.enabled": {
             "type": "boolean",

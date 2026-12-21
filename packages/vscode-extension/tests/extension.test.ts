@@ -37,6 +37,12 @@ const statusBarItem = {
 };
 const disposable = () => ({ dispose: jest.fn() });
 const contextPackView = { visible: false, message: '', onDidChangeVisibility: jest.fn(disposable), dispose: jest.fn() };
+const graphPanel = {
+  webview: { html: '', onDidReceiveMessage: jest.fn(), postMessage: jest.fn() },
+  onDidDispose: jest.fn(),
+  reveal: jest.fn(),
+  dispose: jest.fn(),
+};
 const configUpdate = jest.fn(async (key: string, value: unknown) => {
   configValues[key] = value;
 });
@@ -66,6 +72,7 @@ const mockVscode = {
   },
   FileType: { File: 1, Directory: 2 },
   StatusBarAlignment: { Left: 1, Right: 2 },
+  ViewColumn: { Active: -1 },
   ProgressLocation: { Notification: 15 },
   ConfigurationTarget: { Global: 1 },
   DiagnosticSeverity: { Error: 0, Warning: 1, Information: 2, Hint: 3 },
@@ -125,6 +132,7 @@ const mockVscode = {
       task({ report: jest.fn() }, { onCancellationRequested: jest.fn() }),
     ),
     registerWebviewViewProvider: jest.fn(disposable),
+    createWebviewPanel: jest.fn(() => graphPanel),
     createTreeView: jest.fn(() => contextPackView),
     createStatusBarItem: jest.fn(() => statusBarItem),
     onDidChangeActiveTextEditor: jest.fn(disposable),
@@ -1092,7 +1100,46 @@ describe('MaxiMinion VS Code commands', () => {
       expect(copied).not.toContain('src/big.ts');
       expect(copied).not.toContain('sk-proj-abcdef1234567890abcdef1234567890');
       expect(activityLines().pop()).toContain('Copied to clipboard (Copy Context Pack): 2 source(s) [src/util.ts, src/main.ts], 1 redacted');
-      expect(contextPackView.message).toContain('2 of 3 files in the pack');
+      expect(contextPackView.message).toContain('✓ 2 files in the pack');
+      expect(contextPackView.message).toContain('1 file left out to stay within budget');
+      expect(mockVscode.window.showInformationMessage).toHaveBeenCalledWith(
+        expect.stringContaining('the 2 files marked ✓'),
+      );
+    });
+
+    test('Show Dependency Graph draws the ranked files and only opens files in the pack', async () => {
+      await commandHandlers.get('maximinion.showDependencyGraph')!();
+
+      expect(mockVscode.window.createWebviewPanel).toHaveBeenCalledWith(
+        'maximinion.dependencyGraph',
+        expect.any(String),
+        expect.anything(),
+        expect.objectContaining({ enableScripts: true, localResourceRoots: [] }),
+      );
+      expect(graphPanel.webview.html).toContain('src/util.ts');
+      expect(graphPanel.webview.html).not.toContain('sk-proj-');
+
+      const onMessage = graphPanel.webview.onDidReceiveMessage.mock.calls[0][0] as (message: unknown) => void;
+      mockVscode.commands.executeCommand.mockClear();
+      onMessage({ command: 'open', path: '../../etc/passwd' });
+      onMessage({ command: 'run', path: 'src/util.ts' });
+      expect(mockVscode.commands.executeCommand).not.toHaveBeenCalled();
+      onMessage({ command: 'open', path: 'src/util.ts' });
+      expect(mockVscode.commands.executeCommand).toHaveBeenCalledWith(
+        'vscode.open',
+        expect.objectContaining({ path: '/ws/src/util.ts' }),
+        { preview: true },
+      );
+    });
+
+    test('Set Token Budget saves the chosen size to user settings', async () => {
+      mockVscode.window.showQuickPick.mockImplementationOnce(async (items: Array<{ value?: number }>) =>
+        items.find((item) => item.value === 16000),
+      );
+
+      await commandHandlers.get('maximinion.setTokenBudget')!();
+
+      expect(configUpdate).toHaveBeenCalledWith('tokenBudget', 16000, mockVscode.ConfigurationTarget.Global);
     });
 
     test('asks for a token budget instead of copying when budgets are off', async () => {

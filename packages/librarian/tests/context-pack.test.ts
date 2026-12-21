@@ -1,9 +1,34 @@
 import {
   extractImportSpecifiers,
+  findImportCycles,
   rankFiles,
   resolveImport,
   selectWithinBudget,
 } from '../src/core/librarian';
+
+describe('context pack: findImportCycles', () => {
+  test('finds direct and indirect cycles, not plain chains', () => {
+    const cycles = findImportCycles([
+      { path: 'a.ts', imports: ['b.ts'] },
+      { path: 'b.ts', imports: ['a.ts'] },
+      { path: 'x.ts', imports: ['y.ts'] },
+      { path: 'y.ts', imports: ['z.ts'] },
+      { path: 'z.ts', imports: ['x.ts', 'a.ts'] },
+      { path: 'chain1.ts', imports: ['chain2.ts'] },
+      { path: 'chain2.ts', imports: ['missing.ts'] },
+    ]);
+    expect(cycles).toEqual([
+      ['a.ts', 'b.ts'],
+      ['x.ts', 'y.ts', 'z.ts'],
+    ]);
+  });
+
+  test('handles very long import chains without overflowing the stack', () => {
+    const count = 50_000;
+    const files = Array.from({ length: count }, (_v, i) => ({ path: `f${i}.ts`, imports: [`f${(i + 1) % count}.ts`] }));
+    expect(findImportCycles(files)[0]).toHaveLength(count);
+  });
+});
 
 describe('context pack: import extraction and resolution', () => {
   test('finds static, re-export, side-effect, dynamic and require specifiers', () => {

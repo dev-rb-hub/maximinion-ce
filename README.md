@@ -53,7 +53,7 @@ We transform your codebase into **high-density semantic payloads** via four prec
 - Rank files by their import graph and pick the best set within a token budget (0/1 knapsack)
 - **Goal:** identify which code matters most for a task
 
-📖 [Learn More →](docs/PHASE_2.md) | 🧪 Tests: 27/27 ✅
+📖 [Learn More →](docs/PHASE_2.md) | 🧪 Tests: 29/29 ✅
 
 ### Phase 3️⃣ : Manifest Generator 📋
 **Hierarchical Documentation & Multi-Format Export**
@@ -83,11 +83,11 @@ We transform your codebase into **high-density semantic payloads** via four prec
 - ✅ TypeScript strict mode, full type coverage
 - ✅ Comprehensive documentation with 12+ Mermaid diagrams
 - ✅ Dual-licensed (MIT Phase 1-4, Commercial Phase 5-6)
-- 🧩 VS Code extension 0.3.0 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion): Copy for AI with token estimates, inline secret warnings, and local sanitization
+- 🧩 VS Code extension 0.5.0 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion): Copy for AI with token estimates, inline secret warnings, local sanitization, security guardrails, and the Context Pack with a dependency graph and import cycle highlighting
 
 **Verified Capabilities:**
 - 🎯 **Privacy:** Pattern-based secret detection and redaction; review output before sharing
-- 🎯 **Extension:** Copy for AI, token estimates, inline secret warnings, and sanitization all run locally
+- 🎯 **Extension:** Copy for AI, token estimates, inline secret warnings, sanitization, Context Pack ranking, and the dependency graph all run locally
 
 ---
 
@@ -103,7 +103,7 @@ Install **MaxiMinion** from the [Visual Studio Marketplace](https://marketplace.
 code --install-extension maximinion.maximinion
 ```
 
-It adds **Copy for AI** (sanitized, token-estimated copy of a selection, file, or Explorer selection), a status bar token counter, and inline secret warnings with a redact quick fix. Run **MaxiMinion: Get Started & Help** for a short walkthrough; see [its README](packages/vscode-extension/README.md) for details.
+It adds **Copy for AI** (sanitized, token-estimated copy of a selection, file, or Explorer selection), a status bar token counter, inline secret warnings with a redact quick fix, and the **Context Pack**: workspace files ranked by the Librarian, the most important set that fits your token budget copied in one click, and a dependency graph that highlights import cycles. Run **MaxiMinion: Get Started & Help** for a short walkthrough; see [its README](packages/vscode-extension/README.md) for details.
 
 To build and install the extension from source instead:
 
@@ -214,6 +214,7 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 | Sanitize the active file in VS Code | Phase 1 + extension | 1 min |
 | Copy files for an AI chat with secrets redacted and token estimates | Phase 1 + extension | 1 min |
 | Copy the most important workspace files within a token budget | Phase 1 + 2 + extension | 1 min |
+| See how files depend on each other and find circular imports | Phase 2 + extension | 1 min |
 | Deploy for team | Phase 4 + hosting | 1-2 hours |
 
 ---
@@ -223,7 +224,7 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 ### Community Edition (Free)
 - ✅ Core libraries for Phases 1-4
 - ✅ MIT License (perpetual)
-- ✅ Refiner CLI + local VS Code extension (Copy for AI, token estimates, inline secret warnings)
+- ✅ Refiner CLI + local VS Code extension (Copy for AI, token estimates, inline secret warnings, Context Pack, dependency graph with import cycles)
 - ✅ Local deployment only
 - 📍 **For:** Individuals, open-source projects, evaluation
 
@@ -283,7 +284,9 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 | ✅ 0.3.0 | Copy for AI with token estimates, budget warnings, and status bar counter | [#34](https://github.com/dev-rb-hub/maximinion-ce/issues/34) |
 | ✅ 0.3.0 | Inline secret warnings with a redact quick fix | [#31](https://github.com/dev-rb-hub/maximinion-ce/issues/31) |
 | ✅ 0.4.0 | Security guardrails: credential-file and hidden Unicode checks, activity log, security status | [#41](https://github.com/dev-rb-hub/maximinion-ce/issues/41) |
-| 🚧 0.5.0 | Workspace context pack: Librarian ranking in the sidebar, token-budget selection, rebuild on save | [#32](https://github.com/dev-rb-hub/maximinion-ce/issues/32) |
+| ✅ 0.5.0 | Workspace context pack: Librarian ranking in the sidebar, token-budget selection, rebuild on save, dependency graph with import cycle highlighting | [#32](https://github.com/dev-rb-hub/maximinion-ce/issues/32) |
+| 🔜 Later | Context Pack: Tree-sitter import parsing, tsconfig paths, more languages | [#59](https://github.com/dev-rb-hub/maximinion-ce/issues/59) |
+| 🔜 Later | Context Pack: local embedding-based deduplication before budget selection | [#51](https://github.com/dev-rb-hub/maximinion-ce/issues/51) |
 | 🔜 Later | User-defined secret patterns and extra sensitive paths (user settings only) | [#44](https://github.com/dev-rb-hub/maximinion-ce/issues/44) |
 | 🔜 Later | Per-function semantic folding that keeps signatures | [#36](https://github.com/dev-rb-hub/maximinion-ce/issues/36) |
 | 🔜 Later | Copilot Chat / MCP integration on top of Proxy Transport | [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33) |
@@ -337,7 +340,7 @@ npm run build  # Compile all packages
 | Lines of Code | ~8,000 |
 | Dependencies | 548 packages audited, 0 known vulnerabilities |
 | License | MIT (Community), Commercial (Enterprise) |
-| VS Code Extension | 0.3.0 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
+| VS Code Extension | 0.5.0 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
 
 ---
 
@@ -407,9 +410,9 @@ MaxiMinion.AI stands on the shoulders of giants:
 
 ---
 
-**Status:** Core tests pass; VS Code extension 0.3.0 is published on the Visual Studio Marketplace
+**Status:** Core tests pass; VS Code extension 0.5.0 is published on the Visual Studio Marketplace
 
-**Last Updated:** 2026-11-11  
+**Last Updated:** 2026-12-21  
 **Maintained By:** MaxiMinion.AI Team
 
 **Questions?** Open an issue in the [Community Edition repository](https://github.com/dev-rb-hub/maximinion-ce/issues).

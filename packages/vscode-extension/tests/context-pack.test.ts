@@ -1,5 +1,15 @@
+import * as vm from 'vm';
+import { buildGraphData, renderGraphHtml, scriptJson } from '../src/context-pack/graph';
 import { createIgnoreMatcher } from '../src/context-pack/ignore';
-import { folderPrefixes, languageForPath, packTokens, planContextPack } from '../src/context-pack/plan';
+import {
+  describeBudget,
+  describeBudgetSize,
+  folderPrefixes,
+  folderRelativePath,
+  languageForPath,
+  packTokens,
+  planContextPack,
+} from '../src/context-pack/plan';
 
 describe('.maximinionignore matcher', () => {
   test.each([
@@ -70,7 +80,7 @@ describe('planContextPack', () => {
       ['src/main.ts', true],
     ]);
     expect(plan).toMatchObject({ totalTokens: 50, includedCount: 2, method: 'exact' });
-    expect(plan.entries[1].selection).toContain('larger than the whole budget');
+    expect(plan.entries[1].selection).toContain('more than your whole budget');
   });
 
   test('selects nothing when the budget is off', () => {
@@ -90,5 +100,59 @@ describe('planContextPack', () => {
     const prefixes = folderPrefixes(['src', 'src', 'src (2)']);
     expect(new Set(prefixes).size).toBe(3);
     expect(prefixes[2]).toBe('src (2)');
+  });
+
+  test('folder-relative paths ignore drive letter case, as VS Code reports both on Windows', () => {
+    expect(folderRelativePath('/C:/Users/me/ws', '/c:/Users/me/ws/src/api/orders.ts')).toBe('src/api/orders.ts');
+    expect(folderRelativePath('/home/me/ws', '/home/me/ws/a.ts')).toBe('a.ts');
+    expect(folderRelativePath('/home/me/ws', '/home/me/other/a.ts')).toBeUndefined();
+    expect(folderRelativePath('/home/me/ws', '/home/me/ws')).toBeUndefined();
+  });
+
+  test('describes budget use in plain words', () => {
+    expect(describeBudget(planContextPack(files, 100))).toBe(
+      '✓ 2 files in the pack, using ~50 of your ~100-token budget (50%). 1 file left out to stay within budget.',
+    );
+    expect(describeBudget(planContextPack(files, 0))).toContain('Your token budget is off');
+    expect(describeBudgetSize(8000)).toBe('about 31 KB or 800 lines of code');
+  });
+});
+
+describe('dependency graph', () => {
+  const cyclic = [
+    { path: 'src/a.ts', content: "import './b';", tokens: 10 },
+    { path: 'src/b.ts', content: "import './a';\nimport './util';", tokens: 10 },
+    { path: 'src/util.ts', content: '', tokens: 10 },
+    { path: 'src/main.ts', content: "import './util';", tokens: 10 },
+  ];
+
+  test('marks import cycles in the plan, the nodes and the edges', () => {
+    const plan = planContextPack(cyclic, 1000);
+    expect(plan.cycles).toEqual([['src/a.ts', 'src/b.ts']]);
+    expect(plan.entries.find((e) => e.path === 'src/a.ts')!.cycleWith).toEqual(['src/b.ts']);
+    expect(plan.entries.find((e) => e.path === 'src/util.ts')!.cycleWith).toEqual([]);
+
+    const graph = buildGraphData(plan);
+    expect(graph.nodes.filter((n) => n.cyclic).map((n) => n.id).sort()).toEqual(['src/a.ts', 'src/b.ts']);
+    expect(graph.edges.filter((e) => e.cyclic)).toHaveLength(2);
+    expect(graph.edges.find((e) => e.from === 'src/b.ts' && e.to === 'src/util.ts')!.cyclic).toBe(false);
+    expect(graph.summary).toContain('1 import cycle');
+  });
+
+  test('keeps every cycle member when the graph is trimmed to the top files', () => {
+    const graph = buildGraphData(planContextPack(cyclic, 1000), 1);
+    expect(graph.nodes.map((n) => n.id).sort()).toEqual(['src/a.ts', 'src/b.ts']);
+    expect(graph.total).toBe(4);
+  });
+
+  test('file names cannot break out of the inline script, and the script parses', () => {
+    const hostile = `src/</script><img src=x onerror=alert(1)>\u2028.ts`;
+    const html = renderGraphHtml(buildGraphData(planContextPack([{ path: hostile, content: '' }], 100)), 'NONCE123');
+    expect(html).not.toContain('</script><img');
+    expect(html).toContain("script-src 'nonce-NONCE123'");
+    expect(html).not.toMatch(/<script(?![^>]*nonce="NONCE123")/);
+    const script = /<script nonce="NONCE123">([\s\S]*?)<\/script>/.exec(html)![1];
+    expect(() => new vm.Script(script)).not.toThrow();
+    expect(JSON.parse(scriptJson({ p: hostile }))).toEqual({ p: hostile });
   });
 });

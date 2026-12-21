@@ -272,3 +272,59 @@ export function selectWithinBudget<T extends BudgetItem>(
     method: exact ? 'exact' : 'greedy',
   };
 }
+
+/**
+ * Import cycles: groups of files that import each other directly or through other files
+ * (strongly connected components with more than one file, Tarjan's algorithm). Each group is
+ * sorted by path, and groups are sorted by their first path.
+ */
+export function findImportCycles(files: Array<Pick<RankedFile, 'path' | 'imports'>>): string[][] {
+  const paths = files.map((file) => file.path);
+  const index = new Map(paths.map((p, i) => [p, i]));
+  const edges = files.map((file) => file.imports.flatMap((target) => (index.has(target) ? [index.get(target)!] : [])));
+
+  const order = new Array<number>(paths.length).fill(-1);
+  const low = new Array<number>(paths.length).fill(0);
+  const onStack = new Array<boolean>(paths.length).fill(false);
+  const stack: number[] = [];
+  const cycles: string[][] = [];
+  let counter = 0;
+
+  // Iterative, so deep import chains cannot overflow the call stack.
+  for (let root = 0; root < paths.length; root++) {
+    if (order[root] !== -1) continue;
+    const work: Array<{ node: number; next: number }> = [{ node: root, next: 0 }];
+    order[root] = low[root] = counter++;
+    stack.push(root);
+    onStack[root] = true;
+    while (work.length > 0) {
+      const frame = work[work.length - 1];
+      const { node } = frame;
+      if (frame.next < edges[node].length) {
+        const target = edges[node][frame.next++];
+        if (order[target] === -1) {
+          order[target] = low[target] = counter++;
+          stack.push(target);
+          onStack[target] = true;
+          work.push({ node: target, next: 0 });
+        } else if (onStack[target]) {
+          low[node] = Math.min(low[node], order[target]);
+        }
+        continue;
+      }
+      work.pop();
+      if (work.length > 0) low[work[work.length - 1].node] = Math.min(low[work[work.length - 1].node], low[node]);
+      if (low[node] === order[node]) {
+        const group: string[] = [];
+        let member: number;
+        do {
+          member = stack.pop()!;
+          onStack[member] = false;
+          group.push(paths[member]);
+        } while (member !== node);
+        if (group.length > 1) cycles.push(group.sort());
+      }
+    }
+  }
+  return cycles.sort((a, b) => a[0].localeCompare(b[0]));
+}

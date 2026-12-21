@@ -34,6 +34,7 @@ Pure functions over in-memory text (no file system access), so callers decide ho
 
 - `rankFiles(files, options?)` — resolves relative `import`/`export … from`/`import()`/`require()` specifiers between the given files (TypeScript and JavaScript extensions, `index` files, and `./x.js` → `./x.ts`) and ranks files by PageRank over the import graph. Each result has `rank`, `score` (top file = 1), `tokens`, `imports`, `importedBy`, and a `reason` such as `Imported by 3 files (a.ts, b.ts, c.ts)`.
 - `selectWithinBudget(items, budget, options?)` — picks the items with the highest total `score` whose `tokens` fit the budget: an exact 0/1 knapsack (dynamic programming) when items × budget is at most `maxExactCells` (default 20,000,000), otherwise a greedy approximation.
+- `findImportCycles(files)` — groups of files that import each other, directly or indirectly (Tarjan's strongly connected components).
 - `extractImportSpecifiers(content)` and `resolveImport(fromPath, specifier, knownPaths)` — the building blocks used by `rankFiles`.
 
 ```typescript
