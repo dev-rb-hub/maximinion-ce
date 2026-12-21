@@ -28,6 +28,25 @@ console.log(topNodes.map((n) => n.id));
 - `getNodesByType(analysis, type)` — nodes of a given type (`file`, `function`, `class`, `method`, `variable`, `module`).
 - `selectContext(analysis, tokenBudget, includeTypes)` — select the most important code within a token budget for LLM context.
 
+### File ranking and budget selection
+
+Pure functions over in-memory text (no file system access), so callers decide how files are read:
+
+- `rankFiles(files, options?)` — resolves relative `import`/`export … from`/`import()`/`require()` specifiers between the given files (TypeScript and JavaScript extensions, `index` files, and `./x.js` → `./x.ts`) and ranks files by PageRank over the import graph. Each result has `rank`, `score` (top file = 1), `tokens`, `imports`, `importedBy`, and a `reason` such as `Imported by 3 files (a.ts, b.ts, c.ts)`.
+- `selectWithinBudget(items, budget, options?)` — picks the items with the highest total `score` whose `tokens` fit the budget: an exact 0/1 knapsack (dynamic programming) when items × budget is at most `maxExactCells` (default 20,000,000), otherwise a greedy approximation.
+- `extractImportSpecifiers(content)` and `resolveImport(fromPath, specifier, knownPaths)` — the building blocks used by `rankFiles`.
+
+```typescript
+import { rankFiles, selectWithinBudget } from '@maximinion/librarian';
+
+const ranked = rankFiles([
+  { path: 'src/index.ts', content: "import { db } from './db';" },
+  { path: 'src/db.ts', content: 'export const db = {};' },
+]);
+const pack = selectWithinBudget(ranked, 8000);
+console.log(pack.selected.map((f) => `${f.path}: ${f.reason}`), pack.method);
+```
+
 See [docs/API/librarian-api.md](../../docs/API/librarian-api.md) for extended reference.
 
 ## Licensing & Compliance

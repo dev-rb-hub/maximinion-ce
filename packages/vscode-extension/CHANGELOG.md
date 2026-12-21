@@ -2,6 +2,19 @@
 
 All notable changes to the MaxiMinion VS Code extension are documented here.
 
+## Unreleased
+
+### Added
+
+- **Context Pack** (#32): a new view in the MaxiMinion sidebar ranks workspace TypeScript and JavaScript files by their import graph (Librarian PageRank), shows each file's estimated tokens and why it ranks where it does, and marks the most important set that fits your token budget (exact 0/1 knapsack, with a fast approximation for very large workspaces).
+- **Copy Context Pack for AI (Sanitized)** copies that set, most important first, with secrets redacted and the hidden Unicode check, and records it in the activity log. **Refresh Context Pack** rebuilds the view.
+- The pack rebuilds shortly after saves and file changes, and honours a `.maximinionignore` file (gitignore syntax) at the root of each workspace folder.
+- New settings `maximinion.contextPack.include` and `maximinion.contextPack.maxFiles`, and a walkthrough step.
+
+### Security
+
+- The Context Pack reads files only through the guarded workspace reader, so credential files, binaries, large files, and symlinks leaving the workspace are never read, and reads the chosen files again through it when you copy. `.maximinionignore` patterns are matched without building regular expressions from them, so a hostile file cannot hang the editor.
+
 ## 0.4.1
 
 ### Security

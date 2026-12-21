@@ -50,9 +50,10 @@ We transform your codebase into **high-density semantic payloads** via four prec
 - Calculate centrality (PageRank 40%, Betweenness 30%, Closeness 15%)
 - Rank components by actual importance
 - Identify critical paths and bottlenecks
+- Rank files by their import graph and pick the best set within a token budget (0/1 knapsack)
 - **Goal:** identify which code matters most for a task
 
-📖 [Learn More →](docs/PHASE_2.md) | 🧪 Tests: 16/16 ✅
+📖 [Learn More →](docs/PHASE_2.md) | 🧪 Tests: 27/27 ✅
 
 ### Phase 3️⃣ : Manifest Generator 📋
 **Hierarchical Documentation & Multi-Format Export**
@@ -212,6 +213,7 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 | Generate documentation | Phase 3 | 20 min |
 | Sanitize the active file in VS Code | Phase 1 + extension | 1 min |
 | Copy files for an AI chat with secrets redacted and token estimates | Phase 1 + extension | 1 min |
+| Copy the most important workspace files within a token budget | Phase 1 + 2 + extension | 1 min |
 | Deploy for team | Phase 4 + hosting | 1-2 hours |
 
 ---
@@ -281,7 +283,7 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 | ✅ 0.3.0 | Copy for AI with token estimates, budget warnings, and status bar counter | [#34](https://github.com/dev-rb-hub/maximinion-ce/issues/34) |
 | ✅ 0.3.0 | Inline secret warnings with a redact quick fix | [#31](https://github.com/dev-rb-hub/maximinion-ce/issues/31) |
 | ✅ 0.4.0 | Security guardrails: credential-file and hidden Unicode checks, activity log, security status | [#41](https://github.com/dev-rb-hub/maximinion-ce/issues/41) |
-| 🗓️ 0.5.0 | Workspace context pack: Librarian ranking in the sidebar, token-budget selection, manifest sync on save | [#32](https://github.com/dev-rb-hub/maximinion-ce/issues/32) |
+| 🚧 0.5.0 | Workspace context pack: Librarian ranking in the sidebar, token-budget selection, rebuild on save | [#32](https://github.com/dev-rb-hub/maximinion-ce/issues/32) |
 | 🔜 Later | User-defined secret patterns and extra sensitive paths (user settings only) | [#44](https://github.com/dev-rb-hub/maximinion-ce/issues/44) |
 | 🔜 Later | Per-function semantic folding that keeps signatures | [#36](https://github.com/dev-rb-hub/maximinion-ce/issues/36) |
 | 🔜 Later | Copilot Chat / MCP integration on top of Proxy Transport | [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33) |

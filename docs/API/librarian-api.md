@@ -131,6 +131,31 @@ clusters.forEach(cluster => {
 });
 ```
 
+### `rankFiles(files, options?): RankedFile[]`
+
+Ranks in-memory files (`{ path, content, tokens? }`, paths with `/` separators) by PageRank over their local import graph. Relative `import`, `export … from`, `import()`, and `require()` specifiers are resolved against the given paths (TypeScript/JavaScript extensions, `index` files, and `./x.js` → `./x.ts`); package imports are ignored. Reads no files.
+
+```typescript
+interface RankedFile {
+  path: string;
+  rank: number;        // 1 = most important
+  score: number;       // normalized PageRank, top file = 1
+  tokens: number;      // given, or estimated at ~4 characters per token
+  imports: string[];
+  importedBy: string[];
+  reason: string;      // e.g. "Imported by 3 files (a.ts, b.ts, c.ts)"
+}
+```
+
+### `selectWithinBudget(items, budget, options?): BudgetSelection`
+
+0/1 knapsack over `{ tokens, score }` items: returns the subset with the highest total score that fits the budget. Exact (dynamic programming) when items × budget ≤ `options.maxExactCells` (default 20,000,000); otherwise greedy by score per token, falling back to the single best item when that scores higher. `method` reports which was used.
+
+```typescript
+const ranked = rankFiles(files);
+const { selected, totalTokens, method } = selectWithinBudget(ranked, 8000);
+```
+
 ## CLI Usage
 
 The Librarian has no CLI; use the programmatic API:

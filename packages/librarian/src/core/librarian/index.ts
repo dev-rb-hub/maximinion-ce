@@ -258,3 +258,4 @@ export * from './types';
 export { GraphBuilder };
 export { CentralityAnalyzer };
 export { SemanticRanker };
+export * from './context-pack';

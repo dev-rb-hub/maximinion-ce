@@ -2,8 +2,8 @@
   "name": "@maximinion/librarian",
   "version": "0.3.0",
   "description": "Phase 2: The Librarian - Dependency Graph Analysis & Centrality Scoring",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "dist/core/librarian/index.js",
+  "types": "dist/core/librarian/index.d.ts",
   "files": [
     "dist"
   ],

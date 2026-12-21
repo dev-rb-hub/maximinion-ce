@@ -17,6 +17,9 @@ import { buildAiPayload, estimateTokens, formatTokens, PayloadSource } from './p
 import { findSecretRanges, PII_TYPES } from './secret-ranges';
 import { findIgnoredOverrides, IgnoredOverride, userSetting } from './settings';
 import { readWorkspaceSettingSources, WORKSPACE_SETTINGS_FILES } from './guard/workspace-settings';
+import { readForScan } from './guard/workspace-reader';
+import { ContextPackProvider, ContextPackSettings, DEFAULT_INCLUDE, DEFAULT_MAX_FILES } from './context-pack/provider';
+import { languageForPath } from './context-pack/plan';
 
 export const CE_NOTICE =
   'MaxiMinion.AI Community Edition is provided completely free of charge for evaluation and individual use. ' +
@@ -736,6 +739,88 @@ async function copyForAI(uri?: vscode.Uri, uris?: vscode.Uri[]): Promise<void> {
   }
 }
 
+function contextPackSettings(): ContextPackSettings {
+  const config = getConfig();
+  return {
+    include: config.get<string>('contextPack.include', DEFAULT_INCLUDE) || DEFAULT_INCLUDE,
+    maxFiles: config.get<number>('contextPack.maxFiles', DEFAULT_MAX_FILES),
+    budget: config.get<number>('tokenBudget', 8000),
+  };
+}
+
+function offerBudgetSetting(message: string): void {
+  void warn(message, 'Change Budget').then((choice) => {
+    if (choice === 'Change Budget') {
+      void vscode.commands.executeCommand('workbench.action.openSettings', 'maximinion.tokenBudget');
+    }
+  });
+}
+
+/** Copies the Context Pack: the most important workspace files that fit the token budget. */
+async function copyContextPack(pack: ContextPackProvider): Promise<void> {
+  const command = 'Copy Context Pack';
+  if (contextPackSettings().budget <= 0) {
+    offerBudgetSetting('Set a token budget to choose which files go into the Context Pack.');
+    return;
+  }
+  const snapshot = await pack.snapshot();
+  if (!snapshot) {
+    void warn('Could not build the Context Pack. See the Context Pack view for details.');
+    return;
+  }
+  const chosen = snapshot.plan.entries.filter((entry) => entry.included);
+  if (chosen.length === 0) {
+    void warn(
+      snapshot.plan.entries.length > 0
+        ? 'No ranked file fits the token budget.'
+        : 'No workspace files to pack. Open a folder, or check the maximinion.contextPack.include setting.',
+    );
+    return;
+  }
+
+  // Files are read again, through the same gate, so the copy reflects what is on disk now.
+  const sources: CollectedSource[] = [];
+  for (const entry of chosen) {
+    const uri = snapshot.uriFor(entry);
+    const result = uri ? await readForScan(uri) : undefined;
+    if (!uri || !result?.ok) continue;
+    sources.push({ uri, relativePath: entry.path, label: entry.path, language: languageForPath(entry.path), text: result.text });
+  }
+  if (sources.length === 0) {
+    void warn('The Context Pack files could not be read. Refresh the Context Pack and try again.');
+    return;
+  }
+  const hiddenUnicode = await confirmHiddenUnicode(command, sources);
+  if (hiddenUnicode === undefined) return;
+
+  const config = getConfig();
+  const scrubSecrets = userSetting(config, 'secretScrubbing.enabled', true);
+  const result = buildAiPayload(sources, {
+    scrubSecrets,
+    compactWhitespace: config.get<boolean>('copyForAI.compactWhitespace', true),
+  });
+  await copyToClipboard(activityLog, result.text, {
+    kind: 'clipboard',
+    command,
+    sources: sources.map((source) => source.label),
+    redacted: result.redacted,
+    scrubbing: scrubSecrets,
+    tokens: result.payloadTokens,
+    hiddenUnicode,
+  });
+
+  const budget = snapshot.plan.budget;
+  const redaction = scrubSecrets ? `${result.redacted} value(s) redacted` : 'secret scrubbing disabled';
+  const summary =
+    `Copied Context Pack: ${sources.length} of ${snapshot.plan.entries.length} ranked file(s), ${redaction}, ` +
+    `~${formatTokens(result.payloadTokens)} tokens.`;
+  if (result.payloadTokens > budget) {
+    offerBudgetSetting(`${summary} This exceeds your token budget of ~${formatTokens(budget)}.`);
+  } else {
+    void info(summary);
+  }
+}
+
 class TokenStatusBar implements vscode.Disposable {
   private readonly item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
 
@@ -985,6 +1070,7 @@ class MaximinionSidebarProvider implements vscode.WebviewViewProvider {
     webviewView.webview.onDidReceiveMessage((message: { command?: string }) => {
       const commands: Record<string, string> = {
         copyForAI: 'maximinion.copyForAI',
+        copyContextPack: 'maximinion.copyContextPack',
         preview: 'maximinion.sanitizeActiveFile',
         runRefiner: 'maximinion.runRefinerOnActiveFile',
         openSettings: 'maximinion.openSettings',
@@ -1048,6 +1134,10 @@ class MaximinionSidebarProvider implements vscode.WebviewViewProvider {
   <button data-command="copyForAI">Copy for AI (Sanitized)</button>
   <button class="secondary" data-command="preview">Preview Sanitized File</button>
 
+  <h3>Context Pack</h3>
+  <p class="hint">The Librarian ranks workspace files by how widely they are imported and picks the most important set that fits your token budget. See the <b>Context Pack</b> view below; add a <code>.maximinionignore</code> file to leave files out.</p>
+  <button class="secondary" data-command="copyContextPack">Copy Context Pack</button>
+
   <h3>Analyze a file</h3>
   <p class="hint">The Refiner scores how much real signal a file has (entropy) and can summarize it with a local Ollama model. Use it on large files before sharing.</p>
   <button class="secondary" data-command="runRefiner">Run Refiner on Active File</button>
@@ -1105,12 +1195,26 @@ export function activate(context: vscode.ExtensionContext): void {
   activityLog = new ActivityLog();
   const statusBar = new TokenStatusBar();
   const diagnostics = new SecretDiagnostics();
+  const contextPack = new ContextPackProvider(contextPackSettings);
+  const contextPackView = vscode.window.createTreeView(ContextPackProvider.viewType, { treeDataProvider: contextPack });
+  contextPack.attach(contextPackView);
 
   context.subscriptions.push(
     outputChannel,
     activityLog,
     statusBar,
     diagnostics,
+    contextPack,
+    contextPackView,
+    vscode.commands.registerCommand('maximinion.refreshContextPack', () => contextPack.refresh()),
+    vscode.commands.registerCommand('maximinion.copyContextPack', () => copyContextPack(contextPack)),
+    vscode.workspace.onDidSaveTextDocument((document) => {
+      if (vscode.workspace.getWorkspaceFolder(document.uri)) contextPack.schedule();
+    }),
+    vscode.workspace.onDidCreateFiles(() => contextPack.schedule()),
+    vscode.workspace.onDidDeleteFiles(() => contextPack.schedule()),
+    vscode.workspace.onDidRenameFiles(() => contextPack.schedule()),
+    vscode.workspace.onDidChangeWorkspaceFolders(() => contextPack.schedule()),
     vscode.languages.registerCodeActionsProvider({ scheme: 'file' }, diagnostics, {
       providedCodeActionKinds: SecretDiagnostics.providedCodeActionKinds,
     }),
@@ -1133,6 +1237,11 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       if (event.affectsConfiguration('maximinion.semanticFolding')) {
         scheduleFoldingEnforcement();
+      }
+      if (event.affectsConfiguration('maximinion.contextPack')) {
+        contextPack.schedule();
+      } else if (event.affectsConfiguration('maximinion.tokenBudget')) {
+        contextPack.reselect();
       }
     }),
     { dispose: () => clearTimeout(foldingCheckTimer) },

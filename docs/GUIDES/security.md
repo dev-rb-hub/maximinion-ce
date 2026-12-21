@@ -6,8 +6,8 @@ How MaxiMinion Community Edition handles your code, which secrets it detects, an
 
 Community Edition runs entirely on your machine.
 
-- **What it reads:** the files you choose to copy or analyse. The upcoming Context Pack (#32) will also read source files in your open workspace, through a guarded reader that skips credential files, binaries, large files, and anything outside the workspace.
-- **Where data goes:** to your clipboard when you use Copy for AI or Copy Sanitized File, to local preview tabs and output channels, and, only if you turn on semantic folding, to a local Ollama server at `http://localhost:11434`. Ollama cloud models, which Ollama forwards to another host, are refused unless you allow them in your user settings.
+- **What it reads:** the files you choose to copy or analyse. The Context Pack view also reads source files in your open workspace (only once you open the view or copy the pack), through a guarded reader that skips credential files, binaries, large files, and anything outside the workspace. Add a `.maximinionignore` file to skip more.
+- **Where data goes:** to your clipboard when you use Copy for AI, Copy Context Pack, or Copy Sanitized File, to local preview tabs and output channels, and, only if you turn on semantic folding, to a local Ollama server at `http://localhost:11434`. Ollama cloud models, which Ollama forwards to another host, are refused unless you allow them in your user settings.
 - **What it stores:** extension settings, a first-run notice flag, and the *MaxiMinion Activity* log (file paths and counts, never file content), which VS Code keeps with its logs for recent sessions.
 - **What it sends to MaxiMinion or third parties:** nothing. There is no telemetry and no cloud service in Community Edition.
 

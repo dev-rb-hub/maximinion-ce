@@ -61,7 +61,7 @@ The Refiner library has matching tests: no child processes or `eval`, and only t
 
 ### Layer 2: Filesystem gate
 
-Automatic workspace analysis must read files only through `readForScan()`. Its first user is the Context Pack (#32), which is in development. The reader refuses:
+Automatic workspace analysis must read files only through `readForScan()`. Its first user is the Context Pack (#32), which ranks workspace files with the Librarian; it reads each file, and the `.maximinionignore` file, only through this gate, and reads the chosen files through it again when you copy the pack. The reader refuses:
 
 - files outside the open workspace folders, including files reached through a symlinked folder that points outside (resolved paths are compared);
 - symlinked files, and files whose resolved path is in a sensitive folder (for example a folder symlink to `.git`);
@@ -69,6 +69,8 @@ Automatic workspace analysis must read files only through `readForScan()`. Its f
 - files over the size limit, and binary files.
 
 Files you pick yourself (the active editor or an Explorer selection) are not blocked, but **Copy for AI** and **Copy Sanitized File** ask before copying a file whose name matches the credential rules. Its contents are still redacted if you go ahead.
+
+`.maximinionignore` can only exclude paths, so honouring it in untrusted workspaces cannot widen what is read. As in Git, a file inside an ignored folder cannot be re-included. Its patterns are matched segment by segment without building regular expressions from them, the number and length of rules are capped, and each scan has a fixed matching budget; once it is spent, remaining files are treated as ignored (fail closed), so a hostile file can hide the workspace's own files but cannot hang the editor.
 
 ### Layer 3: Input screening
 
@@ -79,7 +81,7 @@ Files you pick yourself (the active editor or an Explorer selection) are not blo
 
 ### Layer 4: Egress
 
-- **Redaction at every exit.** Copy for AI, Copy Sanitized File, Preview Sanitized File, and the Refiner redact likely secrets before showing or copying text. Custom patterns passed to the Sanitizer are applied everywhere built-in patterns are.
+- **Redaction at every exit.** Copy for AI, Copy Context Pack, Copy Sanitized File, Preview Sanitized File, and the Refiner redact likely secrets before showing or copying text. Custom patterns passed to the Sanitizer are applied everywhere built-in patterns are.
 - **One clipboard path.** All clipboard writes go through `copyToClipboard()`, which also records the activity log entry.
 - **One network endpoint.** The only network traffic is optional semantic folding to Ollama at `http://localhost:11434`. The endpoint is a constant, not a setting, so a workspace cannot point it elsewhere. Requests refuse HTTP redirects. MaxiMinion sends no telemetry.
 - **No remote models unless you allow them.** A local Ollama server forwards cloud models (for example `gpt-oss:120b-cloud`) to another host. Before sending code, the Refiner looks the model up in Ollama's model list and refuses it if Ollama reports it as remote (`remote_host`/`remote_model`, which also catches renamed copies) or its name has a `cloud` tag. If the list cannot be read, or the model is not in it, nothing is sent: Ollama also accepts spellings the list does not show (such as `library/name`), which could otherwise reach a renamed remote model. The Refiner also treats any endpoint that is not loopback as remote. The extension passes `semanticFolding.allowRemoteModels` from your user settings only (default off), and the setup check refuses remote models before the Refiner is called.
@@ -105,7 +107,6 @@ These rules apply when the matching features are built:
 
 - **Copilot Chat / MCP tools (#33).** The model is an untrusted caller. Tools are read-only, validate their inputs against schemas with length limits, return only sanitized context from the Context Pack, and cannot change settings or `.maximinionignore`.
 - **Proxy Transport server (Phase 4).** If a real HTTP or WebSocket server is added, it binds to `127.0.0.1`, requires a per-session token, and checks the `Host` and `Origin` headers to block DNS rebinding and cross-site requests. Today Proxy Transport opens no port.
-- **`.maximinionignore` (#32).** The file can only exclude paths, so honouring it in untrusted workspaces cannot widen what is read.
 - **User-defined secret patterns and extra sensitive paths (#44).** User settings only: a regex supplied by a workspace is attacker-controlled input and could hang the editor.
 - **Commercial editions (#45).** An organisation-pinned governance ceiling, a tamper-evident activity log, and central reporting. None of these are part of Community Edition.
 
