@@ -206,7 +206,7 @@ flowchart LR
 ### Use Case 4: "I want to integrate context into my IDE"
 1. Start: [README.md](../README.md) - Overview
 2. Learn: [PHASE_4.md](PHASE_4.md) - Proxy transport foundations
-3. Try: [VS Code extension](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) - Install from the Marketplace for Copy for AI, token estimates, and inline secret warnings ([details](../packages/vscode-extension/README.md))
+3. Try: [VS Code extension](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) - Install from the Marketplace for Copy for AI, token estimates, inline secret warnings, the Context Pack, and a dependency graph that highlights circular imports ([details](../packages/vscode-extension/README.md))
 4. Note: live context injection into AI tools is not available yet (planned: [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33))
 5. Advanced: [ARCHITECTURE.md](../ARCHITECTURE.md#phase-4-proxy-transport) - Planned integration architecture
 
@@ -350,7 +350,7 @@ packages/                        # Source code (5 packages)
 ├── librarian/
 ├── manifest-generator/
 ├── proxy-transport/
-└── vscode-extension/            # Local VS Code extension (Copy for AI, secret warnings)
+└── vscode-extension/            # Local VS Code extension (Copy for AI, secret warnings, Context Pack, dependency graph)
 ```
 
 ---
@@ -373,7 +373,7 @@ packages/                        # Source code (5 packages)
 
 **Phases 1-3:** Core libraries implemented and covered by unit tests
 
-**Phase 4:** Context and transport foundations; live IDE integration remains future work. The VS Code extension runs locally and provides Copy for AI, token estimates, inline secret warnings, and sanitization.
+**Phase 4:** Context and transport foundations; live IDE integration remains future work. The VS Code extension (0.5.0) runs locally and provides Copy for AI, token estimates, inline secret warnings, sanitization, the Context Pack (Librarian ranking within a token budget), and a dependency graph with import cycle highlighting.
 
 **Phase 5: The Evaluator** (Year 2)
 - Context quality metrics
