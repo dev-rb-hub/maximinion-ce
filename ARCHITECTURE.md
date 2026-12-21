@@ -743,7 +743,7 @@ graph TB
 
 **Security Measures:**
 1. **Secret Detection:** Pattern-based redaction of keys, tokens, credentials, and PII, with custom patterns; tested against ReDoS inputs. Detection is not exhaustive.
-2. **Untrusted Workspaces:** Workspace settings cannot weaken protection. A guarded reader for automatic workspace scans (used by the upcoming Context Pack) stays inside the workspace and skips credential files, symlinks out of the workspace, binaries, and large files.
+2. **Untrusted Workspaces:** Workspace settings cannot weaken protection. A guarded reader for automatic workspace scans (used by the Context Pack and its dependency graph) stays inside the workspace and skips credential files, symlinks out of the workspace, binaries, and large files.
 3. **Egress Control:** One clipboard path, one fixed local network endpoint (Ollama on `localhost`, redirects refused), no telemetry.
 4. **Input Screening:** Hidden or bidirectional Unicode is flagged before code is copied for AI.
 5. **Activity Log:** A local record of what was copied or sent (paths and counts only).
