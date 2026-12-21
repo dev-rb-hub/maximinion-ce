@@ -313,12 +313,21 @@ where:
 - Lazy-load closeness (usually not critical)
 - Incremental updates for IDE integration
 
+## File-level Context Pack
+
+`rankFiles()` and `selectWithinBudget()` (in `context-pack.ts`) power the VS Code extension's **Context Pack** view. Unlike `analyze()`, they work on in-memory text, so the extension reads files only through its guarded workspace reader.
+
+1. **Import graph:** relative `import`, `export … from`, `import()`, and `require()` specifiers are resolved to the given files (TypeScript/JavaScript extensions, `index` files, and `./x.js` → `./x.ts`). An edge `A → B` means A imports B.
+2. **Ranking:** PageRank (damping 0.85; files that import nothing share their score evenly) so a file imported by many, or by important, files ranks high. Scores are normalized so the top file scores 1, and each file gets a plain-English reason.
+3. **Selection:** a 0/1 knapsack picks the files with the highest total score within the token budget, solved exactly with dynamic programming (O(files × budget)) and with a greedy fallback for very large inputs.
+
 ## Known Limitations
 
 1. **Regex-based Parsing**
    - Doesn't handle complex AST patterns
    - May miss some dependencies
-   - Future: Integrate with TypeScript compiler API
+   - `analyze()` does not resolve imports between files; use `rankFiles()` for file-level ranking
+   - Future: Tree-sitter or TypeScript compiler API parsing
 
 2. **No Cross-File Type Resolution**
    - Can't distinguish imported types without full AST

@@ -8,10 +8,10 @@ Before you paste code into Copilot Chat, ChatGPT, Claude, or any LLM, MaxiMinion
 - **Shows token counts**: a status bar counter and before/after estimates warn you when you go over your budget.
 - **Copies clean, compact context**: selections, files, or Explorer multi-selections become labelled Markdown blocks with wasted whitespace removed.
 - **Warns you while you edit**: likely secrets are flagged in the Problems panel with a one-click redact fix.
+- **Packs the files that matter**: the Context Pack ranks your workspace files by how widely they are imported and copies the most important set that fits your token budget.
+- **Shows your dependency graph**: an interactive map of how files import each other, with circular imports highlighted in red.
 
 Everything runs on your machine. Your source files are only changed if you apply a quick fix. Optional summarization uses your own local Ollama model; your code is never sent to MaxiMinion servers, and Ollama cloud models are refused unless you allow them.
-
-*Coming in 0.5.0: dependency-graph ranking that picks the most important files in your workspace to fit your token budget.*
 
 New here? Run **MaxiMinion: Get Started & Help** from the Command Palette for a short walkthrough.
 
@@ -21,20 +21,23 @@ Everything MaxiMinion adds is labelled with its name:
 
 | Place | What you'll see |
 | --- | --- |
-| Activity Bar | The MaxiMinion icon opens a sidebar with every action, a one-line explanation of each, and help links |
+| Activity Bar | The MaxiMinion icon opens a sidebar with every action, a one-line explanation of each, and help links, plus the **Context Pack** view (with the dependency graph in its title bar) |
 | Right-click in the editor or on files in the Explorer | A **MaxiMinion** submenu |
 | Editor title bar | The MaxiMinion icon, which opens the same submenu |
 | Status bar | A shield with `~N tokens`; hover it for details |
 | Notifications | Messages start with **MaxiMinion:** |
 | Problems panel | Secret warnings have the source **MaxiMinion** |
 | Output panel | The **MaxiMinion** channel holds Refiner reports; **MaxiMinion Activity** lists what was copied or sent |
-| Settings | Search `maximinion`; settings are grouped into three sections, each with an explanation |
+| Settings | Search `maximinion`; settings are grouped into four sections (Copy for AI & Tokens, Context Pack, Secret Protection, Refiner), each with an explanation |
 
 ## Which command should I use?
 
 | I want to… | Use |
 | --- | --- |
 | Paste code into an AI chat | **Copy for AI (Sanitized)**: `Ctrl+Shift+Alt+M` (`Cmd+Shift+Alt+M` on macOS) |
+| Give an AI model the most important files of my project, within my token budget | **Copy Context Pack for AI (Sanitized)** |
+| See how my files depend on each other, or find circular imports | **Show Dependency Graph** |
+| Choose how much code to send | **Set Token Budget** |
 | See what would be redacted, without copying | **Preview Sanitized File** |
 | Copy redacted text without labels or code fences | **Copy Sanitized File (Plain Text)** |
 | Check whether a big file is mostly signal or boilerplate, or summarize it | **Run Refiner on Active File (Signal Report)** |
@@ -50,6 +53,22 @@ Copy for AI and Copy Sanitized File ask before copying:
 
 - **Files that usually hold credentials**, such as `.env`, private keys, `.npmrc`, or Terraform state. If you copy them anyway, likely secrets are still redacted. Templates such as `.env.example` are not flagged.
 - **Hidden Unicode**: bidirectional controls, invisible tag characters, and zero-width characters can hide text or instructions from you that an AI model still reads ("Trojan Source" and prompt injection). Choose **Show** to jump to the first one. MaxiMinion never removes them silently.
+
+## Context Pack
+
+The **Context Pack** view in the MaxiMinion sidebar ranks your workspace's TypeScript and JavaScript files with the Librarian: it resolves local imports and scores each file with PageRank, so files imported by many (or by important) files rank first. Hover a file to see why it ranks where it does and whether it is in the pack.
+
+Files marked ✓ are in the pack: the set with the most combined importance that fits your token budget. The message at the top of the view says how much of the budget the pack uses and how many files were left out. To change the budget, use **Set Token Budget** (the gauge icon in the view title, or the sidebar button), which offers common sizes such as ~8,000 tokens (about 31 KB or 800 lines of code). The pack is chosen exactly (0/1 knapsack) or, for very large workspaces, with a fast approximation. **Copy Context Pack** (the copy icon in the view title, or the sidebar button) copies them most important first, redacted and formatted like Copy for AI, and asks first if they contain hidden Unicode.
+
+- The view builds when you first open it and rebuilds a moment after you save, create, rename, or delete files. **Refresh Context Pack** rebuilds it now.
+- Files are read only through the guarded workspace reader: credential files, binaries, symlinks leaving the workspace, and files over 512 KB are never read. `node_modules`, `.git`, and build output are skipped.
+- Add a `.maximinionignore` file (gitignore syntax: `generated/`, `*.test.ts`, `!keep.ts`) at the root of a workspace folder to leave out more.
+- `maximinion.contextPack.include` chooses which files are ranked, and `maximinion.contextPack.maxFiles` limits how many.
+- **Import cycles** (files that import each other, directly or through others) are marked ⟳ in the view, and the view's message says how many there are.
+
+### Dependency graph
+
+**Show Dependency Graph** (the graph icon in the Context Pack view title, or the sidebar button) draws the ranked files and their imports. Bigger circles are more important files, green ones are in the pack, and import cycles are drawn in red, with a list of cycles you can click to highlight. Hover a file to highlight what it imports and what imports it; click it to open it. Drag to pan, scroll to zoom, drag a file to move it, and tick **Cycles only** to see just the cycles. Very large workspaces show the top 250 files plus every file in a cycle. The graph updates when the pack rebuilds. It runs entirely inside VS Code: no external scripts or network, and only file paths and scores, never file content, are passed to it.
 
 ## Activity log
 
@@ -94,6 +113,9 @@ The refined text opens in a preview tab, and your file is not changed. A report 
 All commands are in the Command Palette under **MaxiMinion:**.
 
 - `Copy for AI (Sanitized)`: see [Copy for AI](#copy-for-ai).
+- `Copy Context Pack for AI (Sanitized)` and `Refresh Context Pack`: see [Context Pack](#context-pack).
+- `Show Dependency Graph`: see [Dependency graph](#dependency-graph).
+- `Set Token Budget`: pick a token budget for Copy for AI and the Context Pack from common sizes, or enter your own.
 - `Preview Sanitized File`: opens a redacted copy of the active file in a preview tab.
 - `Copy Sanitized File (Plain Text)`: copies the redacted text with no labels or fences.
 - `Run Refiner on Active File (Signal Report)`: see [The Refiner](#the-refiner).
@@ -107,9 +129,11 @@ All commands are in the Command Palette under **MaxiMinion:**.
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `maximinion.tokenBudget` | `8000` | Estimated token budget for Copy for AI and the status bar. `0` disables budget warnings. |
+| `maximinion.tokenBudget` | `8000` | Estimated token budget for Copy for AI, the Context Pack, and the status bar. `0` disables budget warnings and Context Pack selection. |
 | `maximinion.copyForAI.compactWhitespace` | `true` | Remove trailing whitespace (except in Markdown) and collapse repeated blank lines in Copy for AI output. |
 | `maximinion.statusBar.enabled` | `true` | Show the estimated token count in the status bar. |
+| `maximinion.contextPack.include` | `**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}` | Files the Context Pack ranks. |
+| `maximinion.contextPack.maxFiles` | `2000` | Most files the Context Pack reads and ranks. |
 | `maximinion.secretDiagnostics.enabled` | `true` | Show inline warnings for likely secrets in open files. User settings only. |
 | `maximinion.secretDiagnostics.minConfidence` | `0.75` | Minimum pattern confidence (0–1) for inline warnings. Raise it to reduce false positives. User settings only. |
 | `maximinion.secretScrubbing.enabled` | `true` | Enable secret scrubbing for Copy for AI and the Refiner commands. User settings only. |

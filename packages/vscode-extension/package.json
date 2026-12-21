@@ -1,8 +1,8 @@
 {
   "name": "maximinion",
   "displayName": "MaxiMinion",
-  "description": "Local-first context guard for AI coding: redact secrets, see token counts, and copy clean, compact code into any AI chat.",
-  "version": "0.4.1",
+  "description": "Local-first context guard for AI coding: redact secrets, see token counts, pack the most important files within your token budget, and see your dependency graph with circular imports highlighted.",
+  "version": "0.5.0",
   "publisher": "maximinion",
   "private": true,
   "license": "MIT",
@@ -22,7 +22,8 @@
   "categories": [
     "AI",
     "Linters",
-    "Other"
+    "Other",
+    "Visualization"
   ],
   "keywords": [
     "ai",
@@ -34,7 +35,11 @@
     "tokens",
     "secrets",
     "redact",
-    "privacy"
+    "privacy",
+    "context-pack",
+    "dependency-graph",
+    "circular-dependencies",
+    "import-cycles"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -103,6 +108,30 @@
         "title": "Show Security Status",
         "category": "MaxiMinion",
         "icon": "$(shield)"
+      },
+      {
+        "command": "maximinion.copyContextPack",
+        "title": "Copy Context Pack for AI (Sanitized)",
+        "category": "MaxiMinion",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "maximinion.refreshContextPack",
+        "title": "Refresh Context Pack",
+        "category": "MaxiMinion",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "maximinion.setTokenBudget",
+        "title": "Set Token Budget",
+        "category": "MaxiMinion",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "maximinion.showDependencyGraph",
+        "title": "Show Dependency Graph",
+        "category": "MaxiMinion",
+        "icon": "$(type-hierarchy)"
       }
     ],
     "submenus": [
@@ -200,6 +229,26 @@
           "command": "maximinion.showSecurityStatus",
           "when": "view == maximinion.sidebar",
           "group": "navigation@4"
+        },
+        {
+          "command": "maximinion.copyContextPack",
+          "when": "view == maximinion.contextPack",
+          "group": "navigation@1"
+        },
+        {
+          "command": "maximinion.showDependencyGraph",
+          "when": "view == maximinion.contextPack",
+          "group": "navigation@2"
+        },
+        {
+          "command": "maximinion.setTokenBudget",
+          "when": "view == maximinion.contextPack",
+          "group": "navigation@3"
+        },
+        {
+          "command": "maximinion.refreshContextPack",
+          "when": "view == maximinion.contextPack",
+          "group": "navigation@4"
         }
       ]
     },
@@ -240,6 +289,17 @@
             },
             "completionEvents": [
               "onSettingChanged:maximinion.tokenBudget"
+            ]
+          },
+          {
+            "id": "contextPack",
+            "title": "Pack the most important files",
+            "description": "The **Context Pack** view ranks workspace files by how widely they are imported and marks the most important set that fits your token budget. Copy it in one click, with secrets redacted.\n[Copy Context Pack](command:maximinion.copyContextPack)",
+            "media": {
+              "markdown": "media/walkthrough/context-pack.md"
+            },
+            "completionEvents": [
+              "onCommand:maximinion.copyContextPack"
             ]
           },
           {
@@ -290,6 +350,11 @@
           "id": "maximinion.sidebar",
           "name": "MaxiMinion",
           "type": "webview"
+        },
+        {
+          "id": "maximinion.contextPack",
+          "name": "Context Pack",
+          "contextualTitle": "MaxiMinion"
         }
       ]
     },
@@ -303,7 +368,7 @@
             "default": 8000,
             "minimum": 0,
             "order": 1,
-            "markdownDescription": "Estimated token budget for **Copy for AI** and the status bar token counter. You are warned when a copy exceeds it, and the status bar turns amber. Set to `0` to disable budget warnings.\n\nEstimates use ~4 characters per token; actual counts vary by model. As a guide, many chat models handle 8k–32k tokens of pasted context comfortably."
+            "markdownDescription": "How much code (in estimated tokens, ~4 characters each) **Copy for AI** and the **Context Pack** aim for. `8000` is about 31 KB or 800 lines of code; many chat models handle 8k?32k tokens of pasted code well.\n\n- **Copy for AI** warns when a copy is bigger, and the status bar turns amber.\n- The **Context Pack** picks the most important files that fit.\n\nSet to `0` to turn budget warnings and Context Pack selection off. **MaxiMinion: Set Token Budget** offers common sizes."
           },
           "maximinion.copyForAI.compactWhitespace": {
             "type": "boolean",
@@ -320,8 +385,27 @@
         }
       },
       {
-        "title": "Secret Protection",
+        "title": "Context Pack",
         "order": 2,
+        "properties": {
+          "maximinion.contextPack.include": {
+            "type": "string",
+            "default": "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+            "order": 1,
+            "markdownDescription": "Which workspace files the **Context Pack** (MaxiMinion sidebar) ranks with the Librarian. How many of them go into the pack is set by `#maximinion.tokenBudget#` (or **MaxiMinion: Set Token Budget**).\n\n`node_modules`, `.git`, and build output (`dist`, `out`, `build`, `coverage`) are always skipped, and so is anything listed in a `.maximinionignore` file (gitignore syntax) at the root of a workspace folder.\n\nImports are resolved for TypeScript and JavaScript; other files can be added but are ranked without import links."
+          },
+          "maximinion.contextPack.maxFiles": {
+            "type": "number",
+            "default": 2000,
+            "minimum": 1,
+            "order": 2,
+            "markdownDescription": "Most files the **Context Pack** reads and ranks. Credential files, binaries, and files over 512 KB are never read."
+          }
+        }
+      },
+      {
+        "title": "Secret Protection",
+        "order": 3,
         "properties": {
           "maximinion.secretScrubbing.enabled": {
             "type": "boolean",
@@ -350,7 +434,7 @@
       },
       {
         "title": "Refiner",
-        "order": 3,
+        "order": 4,
         "properties": {
           "maximinion.entropyScoring.enabled": {
             "type": "boolean",
@@ -404,6 +488,7 @@
     "dev": "npm run build && code --extensionDevelopmentPath=%cd% --new-window"
   },
   "devDependencies": {
+    "@maximinion/librarian": "^0.3.0",
     "@maximinion/refiner": "^0.2.3",
     "@types/jest": "^30.0.0",
     "@types/vscode": "^1.74.0",

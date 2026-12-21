@@ -36,6 +36,13 @@ const statusBarItem = {
   dispose: jest.fn(),
 };
 const disposable = () => ({ dispose: jest.fn() });
+const contextPackView = { visible: false, message: '', onDidChangeVisibility: jest.fn(disposable), dispose: jest.fn() };
+const graphPanel = {
+  webview: { html: '', onDidReceiveMessage: jest.fn(), postMessage: jest.fn() },
+  onDidDispose: jest.fn(),
+  reveal: jest.fn(),
+  dispose: jest.fn(),
+};
 const configUpdate = jest.fn(async (key: string, value: unknown) => {
   configValues[key] = value;
 });
@@ -65,6 +72,7 @@ const mockVscode = {
   },
   FileType: { File: 1, Directory: 2 },
   StatusBarAlignment: { Left: 1, Right: 2 },
+  ViewColumn: { Active: -1 },
   ProgressLocation: { Notification: 15 },
   ConfigurationTarget: { Global: 1 },
   DiagnosticSeverity: { Error: 0, Warning: 1, Information: 2, Hint: 3 },
@@ -87,6 +95,29 @@ const mockVscode = {
     constructor(public title: string, public kind: string) {}
   },
   WorkspaceEdit: MockWorkspaceEdit,
+  EventEmitter: class {
+    public event = jest.fn(disposable);
+    public fire = jest.fn();
+    public dispose = jest.fn();
+  },
+  TreeItem: class {
+    constructor(public label: string, public collapsibleState: number) {}
+  },
+  TreeItemCollapsibleState: { None: 0 },
+  ThemeIcon: class {
+    constructor(public id: string, public color?: unknown) {}
+  },
+  MarkdownString: class {
+    public value = '';
+    appendMarkdown(text: string) {
+      this.value += text;
+      return this;
+    }
+    appendText(text: string) {
+      this.value += text;
+      return this;
+    }
+  },
   languages: {
     createDiagnosticCollection: jest.fn(() => diagnosticCollection),
     registerCodeActionsProvider: jest.fn(disposable),
@@ -101,6 +132,8 @@ const mockVscode = {
       task({ report: jest.fn() }, { onCancellationRequested: jest.fn() }),
     ),
     registerWebviewViewProvider: jest.fn(disposable),
+    createWebviewPanel: jest.fn(() => graphPanel),
+    createTreeView: jest.fn(() => contextPackView),
     createStatusBarItem: jest.fn(() => statusBarItem),
     onDidChangeActiveTextEditor: jest.fn(disposable),
     onDidChangeTextEditorSelection: jest.fn(disposable),
@@ -115,7 +148,7 @@ const mockVscode = {
   workspace: {
     textDocuments: [] as MockDocument[],
     fs: { stat: jest.fn(), readFile: jest.fn() },
-    asRelativePath: jest.fn((uri: { fsPath: string }) => uri.fsPath),
+    asRelativePath: jest.fn((uri: { fsPath?: string; path?: string }) => uri.fsPath ?? uri.path),
     openTextDocument: jest.fn(),
     getConfiguration: jest.fn(() => ({
       get: jest.fn(
@@ -134,6 +167,16 @@ const mockVscode = {
     onDidCloseTextDocument: jest.fn(disposable),
     onDidGrantWorkspaceTrust: jest.fn(disposable),
     onDidChangeWorkspaceFolders: jest.fn(disposable),
+    onDidSaveTextDocument: jest.fn(disposable),
+    onDidCreateFiles: jest.fn(disposable),
+    onDidDeleteFiles: jest.fn(disposable),
+    onDidRenameFiles: jest.fn(disposable),
+    findFiles: jest.fn(async () => [] as unknown[]),
+    getWorkspaceFolder: jest.fn((uri: { path?: string }): unknown =>
+      (mockVscode.workspace.workspaceFolders as Array<{ uri: { path: string } }> | undefined)?.find((folder) =>
+        uri.path?.startsWith(`${folder.uri.path}/`),
+      ),
+    ),
     createFileSystemWatcher: jest.fn(() => ({
       onDidChange: jest.fn(disposable),
       onDidCreate: jest.fn(disposable),
@@ -1023,6 +1066,92 @@ describe('MaxiMinion VS Code commands', () => {
 
       expect(fakeWebviewView.webview.html).toContain("provided 'AS IS' without warranties");
       expect(fakeWebviewView.webview.html).toContain('Copy for AI (Sanitized)');
+    });
+  });
+
+  describe('Copy Context Pack', () => {
+    const files: Record<string, string> = {
+      '/ws/src/main.ts': "import { util } from './util';\nexport const key = 'sk-proj-abcdef1234567890abcdef1234567890';",
+      '/ws/src/util.ts': 'export const util = 1;',
+      '/ws/src/big.ts': `export const big = '${'x'.repeat(4000)}';`,
+    };
+    const uri = (path: string) => ({ scheme: 'memfs', path, fsPath: path.slice(4), toString: () => `memfs:${path}` });
+
+    beforeEach(() => {
+      mockVscode.workspace.workspaceFolders = [{ uri: { ...uri('/ws'), fsPath: '' }, name: 'ws' }] as never;
+      mockVscode.workspace.findFiles.mockResolvedValue(Object.keys(files).map(uri));
+      mockVscode.workspace.fs.stat.mockImplementation(async (target: { path: string }) => {
+        if (!(target.path in files)) throw new Error('missing');
+        return { type: mockVscode.FileType.File, size: files[target.path].length };
+      });
+      mockVscode.workspace.fs.readFile.mockImplementation(async (target: { path: string }) =>
+        new TextEncoder().encode(files[target.path]),
+      );
+    });
+
+    test('copies the ranked files that fit the budget, most imported first, with secrets redacted', async () => {
+      configValues.tokenBudget = 200;
+
+      await commandHandlers.get('maximinion.copyContextPack')!();
+
+      const copied = mockVscode.env.clipboard.writeText.mock.calls[0][0] as string;
+      expect(copied.indexOf('### src/util.ts')).toBeGreaterThanOrEqual(0);
+      expect(copied.indexOf('### src/util.ts')).toBeLessThan(copied.indexOf('### src/main.ts'));
+      expect(copied).not.toContain('src/big.ts');
+      expect(copied).not.toContain('sk-proj-abcdef1234567890abcdef1234567890');
+      expect(activityLines().pop()).toContain('Copied to clipboard (Copy Context Pack): 2 source(s) [src/util.ts, src/main.ts], 1 redacted');
+      expect(contextPackView.message).toContain('✓ 2 files in the pack');
+      expect(contextPackView.message).toContain('1 file left out to stay within budget');
+      expect(mockVscode.window.showInformationMessage).toHaveBeenCalledWith(
+        expect.stringContaining('the 2 files marked ✓'),
+      );
+    });
+
+    test('Show Dependency Graph draws the ranked files and only opens files in the pack', async () => {
+      await commandHandlers.get('maximinion.showDependencyGraph')!();
+
+      expect(mockVscode.window.createWebviewPanel).toHaveBeenCalledWith(
+        'maximinion.dependencyGraph',
+        expect.any(String),
+        expect.anything(),
+        expect.objectContaining({ enableScripts: true, localResourceRoots: [] }),
+      );
+      expect(graphPanel.webview.html).toContain('src/util.ts');
+      expect(graphPanel.webview.html).not.toContain('sk-proj-');
+
+      const onMessage = graphPanel.webview.onDidReceiveMessage.mock.calls[0][0] as (message: unknown) => void;
+      mockVscode.commands.executeCommand.mockClear();
+      onMessage({ command: 'open', path: '../../etc/passwd' });
+      onMessage({ command: 'run', path: 'src/util.ts' });
+      expect(mockVscode.commands.executeCommand).not.toHaveBeenCalled();
+      onMessage({ command: 'open', path: 'src/util.ts' });
+      expect(mockVscode.commands.executeCommand).toHaveBeenCalledWith(
+        'vscode.open',
+        expect.objectContaining({ path: '/ws/src/util.ts' }),
+        { preview: true },
+      );
+    });
+
+    test('Set Token Budget saves the chosen size to user settings', async () => {
+      mockVscode.window.showQuickPick.mockImplementationOnce(async (items: Array<{ value?: number }>) =>
+        items.find((item) => item.value === 16000),
+      );
+
+      await commandHandlers.get('maximinion.setTokenBudget')!();
+
+      expect(configUpdate).toHaveBeenCalledWith('tokenBudget', 16000, mockVscode.ConfigurationTarget.Global);
+    });
+
+    test('asks for a token budget instead of copying when budgets are off', async () => {
+      configValues.tokenBudget = 0;
+
+      await commandHandlers.get('maximinion.copyContextPack')!();
+
+      expect(mockVscode.env.clipboard.writeText).not.toHaveBeenCalled();
+      expect(mockVscode.window.showWarningMessage).toHaveBeenCalledWith(
+        expect.stringContaining('Set a token budget'),
+        'Change Budget',
+      );
     });
   });
 });

@@ -1,6 +1,6 @@
 # MaxiMinion settings
 
-Open **Settings** and search for `maximinion`, or use **MaxiMinion: Open Settings**. Settings are grouped into three sections, and each one explains what it affects.
+Open **Settings** and search for `maximinion`, or use **MaxiMinion: Open Settings**. Settings are grouped into four sections, and each one explains what it affects.
 
 | Section | Settings | Affects |
 | --- | --- | --- |

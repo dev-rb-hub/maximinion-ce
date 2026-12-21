@@ -92,7 +92,7 @@ export function getSecurityPosture(inputs: PostureInputs): PostureRow[] {
       layer: 'Filesystem gate',
       control: 'Workspace scans',
       state: 'on',
-      status: `Workspace folders only, with symlinks resolved; binaries and files over ${maxKb} KB are skipped.`,
+      status: `Workspace folders only, with symlinks resolved; binaries and files over ${maxKb} KB are skipped. The Context Pack reads files only through this gate.`,
       enforcedBy: 'guard/workspace-reader.ts: readForScan()',
     },
     {
