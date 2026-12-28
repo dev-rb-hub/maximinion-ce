@@ -1,0 +1,31 @@
+# MaxiMinion.AI Community Edition
+
+> MaxiMinion gives AI coding assistants the right code without your secrets. It is a free, local, MIT-licensed VS Code extension and set of TypeScript libraries that redact likely secrets (API keys, credentials, tokens, private keys) before code reaches an AI chat, show token counts against a budget you set, rank workspace files by how widely they are imported (PageRank over the import graph), and pick the most important set that fits the budget (the Context Pack). In Copilot Chat, `@maximinion` and the `#maximinionContext` tool share that redacted Context Pack only when the user or assistant asks.
+
+Key facts:
+
+- Install: VS Code Marketplace extension `maximinion.maximinion` (`code --install-extension maximinion.maximinion`). Requires VS Code 1.95 or later.
+- Runs locally. No telemetry, no account, no MaxiMinion servers. Chat shares go only to the chat model the user already uses in VS Code.
+- Secret detection is pattern-based (17 built-in patterns) and not exhaustive; users should review output before sharing.
+- Credential files (for example `.env`, private keys) are never read by workspace scans; files with hidden Unicode are held back from chat.
+- Protection settings, including `maximinion.chat.enabled`, can only be changed in user settings, not by a workspace.
+- Community Edition is free and provided AS IS. Commercial editions (automatic context injection, hosted gateway, team features) are planned and not yet available.
+
+## Docs
+
+- [Extension README](https://github.com/dev-rb-hub/maximinion-ce/blob/main/packages/vscode-extension/README.md): features, commands, settings
+- [FAQ](https://github.com/dev-rb-hub/maximinion-ce/blob/main/docs/FAQ.md): common questions about secrets, Copilot Chat, and token budgets
+- [Security Model](https://github.com/dev-rb-hub/maximinion-ce/blob/main/docs/SECURITY_MODEL.md): threat model, controls, known gaps
+- [Security Guide](https://github.com/dev-rb-hub/maximinion-ce/blob/main/docs/GUIDES/security.md): data handling and safe use
+- [Troubleshooting](https://github.com/dev-rb-hub/maximinion-ce/blob/main/docs/GUIDES/troubleshooting.md)
+
+## Libraries
+
+- [@maximinion/refiner](https://www.npmjs.com/package/@maximinion/refiner): secret redaction, entropy scoring, optional local semantic folding; CLI `refiner`
+- [Librarian API](https://github.com/dev-rb-hub/maximinion-ce/blob/main/docs/API/librarian-api.md): import-graph ranking and token-budget selection
+
+## Optional
+
+- [Repository](https://github.com/dev-rb-hub/maximinion-ce)
+- [Changelog](https://github.com/dev-rb-hub/maximinion-ce/blob/main/packages/vscode-extension/CHANGELOG.md)
+- [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion)

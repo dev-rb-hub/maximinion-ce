@@ -26,7 +26,7 @@ MaxiMinion.AI solves the **Context Paradox**: the phenomenon where providing mor
 - **Fewer leaked secrets.** Keys and credentials are redacted before code reaches an AI chat, and flagged while you edit.
 - **Better AI answers.** The chat starts with your project's most important files, ranked by how widely they are imported, instead of whatever happens to be open.
 - **Predictable token use.** Context fits the budget you set, and you see the estimate before anything is sent.
-- **No setup, no account, no admin.** Free and local, and it works alongside your organisation's Copilot policies.
+- **No setup, no account, no admin.** Free and local. It doesn't read Copilot content exclusion settings, so list any excluded paths in `.maximinionignore`.
 - **You can check it.** An activity log records what was shared (paths and counts, never content), and a Security Status view shows each protection's live state.
 - **Faster onboarding.** Ask `@maximinion how is this project structured?` in Copilot Chat on day one.
 
@@ -196,6 +196,7 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 - 🚀 [docs/GUIDES/deployment.md](docs/GUIDES/deployment.md) - Deployment & hosting options
 - 🔒 [docs/GUIDES/security.md](docs/GUIDES/security.md) - Data handling, secret detection, and safe use
 - 🛡️ [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md) - Threat model, trust boundaries, layered controls, known gaps
+- ❓ [docs/FAQ.md](docs/FAQ.md) - Secrets, Copilot Chat, token budgets: common questions answered
 - 🐛 [docs/GUIDES/troubleshooting.md](docs/GUIDES/troubleshooting.md) - Common issues & fixes
 
 **API Reference:**
@@ -377,6 +378,7 @@ npm run build  # Compile all packages
 | **npm Package** | [@maximinion/refiner](https://www.npmjs.com/package/@maximinion/refiner) |
 | **VS Code Extension** | [MaxiMinion on the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
 | **Documentation** | [docs/index.md](docs/index.md) |
+| **FAQ** | [docs/FAQ.md](docs/FAQ.md) |
 | **Issues & Bugs** | [GitHub Issues](https://github.com/dev-rb-hub/maximinion-ce/issues) |
 | **Discussions** | [GitHub Discussions](https://github.com/dev-rb-hub/maximinion-ce/discussions) |
 
