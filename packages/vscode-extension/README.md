@@ -1,5 +1,9 @@
 # MaxiMinion for VS Code
 
+[![Version](https://img.shields.io/visual-studio-marketplace/v/maximinion.maximinion)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/maximinion.maximinion)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion)
+[![Rating](https://img.shields.io/visual-studio-marketplace/r/maximinion.maximinion)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion&ssr=false#review-details)
+
 **MaxiMinion.AI** is a local-first context optimizer for AI-assisted coding.
 
 Before you paste code into Copilot Chat, ChatGPT, Claude, or any LLM, MaxiMinion:
@@ -13,6 +17,15 @@ Before you paste code into Copilot Chat, ChatGPT, Claude, or any LLM, MaxiMinion
 - **Shows your dependency graph**: an interactive map of how files import each other, with circular imports highlighted in red.
 
 Everything runs on your machine. Your source files are only changed if you apply a quick fix. Optional summarization uses your own local Ollama model; your code is never sent to MaxiMinion servers, and Ollama cloud models are refused unless you allow them. In chat, the Context Pack goes to the chat model you chose, only when you or the assistant ask for it.
+
+## Why teams use MaxiMinion
+
+- **Fewer leaked secrets.** Keys and credentials are redacted before code reaches an AI chat, and flagged while you edit.
+- **Better AI answers.** The chat starts with your project's most important files, ranked by how widely they are imported, instead of whatever happens to be open.
+- **Predictable token use.** Context fits the budget you set, and you see the estimate before anything is sent.
+- **No setup, no account, no admin.** Free and local, and it works alongside your organisation's Copilot policies.
+- **You can check it.** An activity log records what was shared (paths and counts, never content), and a Security Status view shows each protection's live state.
+- **Faster onboarding.** Ask `@maximinion how is this project structured?` in Copilot Chat on day one.
 
 New here? Run **MaxiMinion: Get Started & Help** from the Command Palette for a short walkthrough.
 

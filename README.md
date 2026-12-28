@@ -1,9 +1,13 @@
 # MaxiMinion.AI: Precision Context Orchestration
 
-MaxiMinion.AI - the operational research engine for Context Window Management and Token Economics
+Give AI coding assistants the right code without your secrets: local secret redaction, token budgets, and import-graph ranking for VS Code and Copilot Chat.
+
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/maximinion.maximinion?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/maximinion.maximinion)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion)
+[![Rating](https://img.shields.io/visual-studio-marketplace/r/maximinion.maximinion)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion&ssr=false#review-details)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests: 277/277 Passing](https://img.shields.io/badge/Tests-277%2F277-brightgreen.svg)](#)
+[![Tests: 330/330 Passing](https://img.shields.io/badge/Tests-330%2F330-brightgreen.svg)](#)
 [![Engine: Operations Research](https://img.shields.io/badge/Engine-Operations%20Research-blue.svg)](#)
 [![Focus: Signal-to-Noise Ratio](https://img.shields.io/badge/Focus-SNR%20Optimization-green.svg)](#)
 [![Node.js: 18+](https://img.shields.io/badge/Node.js-18%2B-darkgreen.svg)](#)
@@ -17,17 +21,28 @@ MaxiMinion.AI solves the **Context Paradox**: the phenomenon where providing mor
 
 ---
 
+## 💼 Why teams use MaxiMinion
+
+- **Fewer leaked secrets.** Keys and credentials are redacted before code reaches an AI chat, and flagged while you edit.
+- **Better AI answers.** The chat starts with your project's most important files, ranked by how widely they are imported, instead of whatever happens to be open.
+- **Predictable token use.** Context fits the budget you set, and you see the estimate before anything is sent.
+- **No setup, no account, no admin.** Free and local, and it works alongside your organisation's Copilot policies.
+- **You can check it.** An activity log records what was shared (paths and counts, never content), and a Security Status view shows each protection's live state.
+- **Faster onboarding.** Ask `@maximinion how is this project structured?` in Copilot Chat on day one.
+
+---
+
 ## 🚨 The Problem: Context Paradox
 
 Current LLM workflows waste tokens and sacrifice quality:
 
 | Problem | Impact | Example |
 |---------|--------|---------|
-| **Context Bloat** | 70% of tokens wasted on boilerplate | Sending full 500-line files to LLM |
+| **Context Bloat** | Tokens spent on boilerplate and files that do not matter for the task | Sending full 500-line files to an LLM |
 | **Signal-to-Noise Decay** | LLM reasoning degrades as context size grows | "Lost in the Middle" (Liu et al., 2023) |
 | **Structural Blindness** | LLM can't understand code dependencies | Recommends changes that break imports |
 | **Privacy Leakage** | Secrets accidentally shared with LLM | API keys, database credentials exposed |
-| **Cost Explosion** | More tokens = exponential price increase | 1M tokens @ OpenAI = $15-90/month per user |
+| **Token Cost** | Every token counts against usage limits and API bills | Large pastes use up a chat's context window and quota |
 
 ---
 
@@ -37,7 +52,7 @@ We transform your codebase into **high-density semantic payloads** via four prec
 
 ### Phase 1️⃣ : The Refiner ⚙️
 **Sanitization & Semantic Compression**
-- Remove secrets (16+ patterns: API keys, passwords, PII)
+- Remove secrets (17 patterns: API keys, passwords, PII)
 - Measure entropy (Shannon H) to identify noise
 - Compress via semantic folding (Ollama LLM integration)
 - **Goal:** fewer tokens spent on boilerplate and no secrets in prompts (semantic folding is optional and lossy; review output before sharing)
@@ -78,12 +93,12 @@ We transform your codebase into **high-density semantic payloads** via four prec
 ## 📊 Verified Results
 
 **Current Workspace Status:**
-- ✅ 277/277 unit tests passing across five workspaces
-- ✅ 548 packages audited, 0 known vulnerabilities
+- ✅ 330/330 unit tests passing across five workspaces
+- ✅ `npm audit`: 0 known vulnerabilities
 - ✅ TypeScript strict mode, full type coverage
 - ✅ Comprehensive documentation with 12+ Mermaid diagrams
 - ✅ Dual-licensed (MIT Phase 1-4, Commercial Phase 5-6)
-- 🧩 VS Code extension 0.6.0 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion): Copy for AI with token estimates, inline secret warnings, local sanitization, security guardrails, the Context Pack with a dependency graph and import cycle highlighting, and Copilot Chat (`@maximinion`, `#maximinionContext`)
+- 🧩 VS Code extension 0.6.1 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion): Copy for AI with token estimates, inline secret warnings, local sanitization, security guardrails, the Context Pack with a dependency graph and import cycle highlighting, and Copilot Chat (`@maximinion`, `#maximinionContext`)
 
 **Verified Capabilities:**
 - 🎯 **Privacy:** Pattern-based secret detection and redaction; review output before sharing
@@ -344,13 +359,13 @@ npm run build  # Compile all packages
 
 | Metric | Value |
 |--------|-------|
-| Tests Passing | 277/277 ✅ |
+| Tests Passing | 330/330 ✅ |
 | Type Coverage | 100% (strict mode) |
 | Packages | 4 core libraries + VS Code extension |
 | Lines of Code | ~8,000 |
 | Dependencies | 548 packages audited, 0 known vulnerabilities |
 | License | MIT (Community), Commercial (Enterprise) |
-| VS Code Extension | 0.6.0 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
+| VS Code Extension | 0.6.1 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
 
 ---
 
@@ -420,7 +435,7 @@ MaxiMinion.AI stands on the shoulders of giants:
 
 ---
 
-**Status:** Core tests pass; VS Code extension 0.6.0 is published on the Visual Studio Marketplace
+**Status:** Core tests pass; VS Code extension 0.6.1 is published on the Visual Studio Marketplace
 
 **Last Updated:** 2026-12-21  
 **Maintained By:** MaxiMinion.AI Team
