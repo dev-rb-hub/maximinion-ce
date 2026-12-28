@@ -12,7 +12,7 @@ Welcome to the MaxiMinion.AI documentation hub. This guide helps you navigate al
 
 ### 🏗️ Architecture & Design
 - **[ARCHITECTURE.md](../ARCHITECTURE.md)** - System design, component diagrams, data flow
-- **[BUSINESS_MODEL.md](../BUSINESS_MODEL.md)** - Pricing strategy, versioning, deployment options
+- **[Pricing & editions](../README.md#-pricing--licensing)** - Editions, pricing, and the [edition boundary](../README.md#edition-boundary) (the detailed business model is maintained privately)
 
 ## 🗺️ Project Visual Architecture
 
@@ -207,12 +207,12 @@ flowchart LR
 1. Start: [README.md](../README.md) - Overview
 2. Learn: [PHASE_4.md](PHASE_4.md) - Proxy transport foundations
 3. Try: [VS Code extension](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) - Install from the Marketplace for Copy for AI, token estimates, inline secret warnings, the Context Pack, and a dependency graph that highlights circular imports ([details](../packages/vscode-extension/README.md))
-4. Note: live context injection into AI tools is not available yet (planned: [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33))
+4. Note: Copilot Chat integration (a `@maximinion` participant and a sanitized Context Pack tool for agent mode) is next for Community Edition ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)); automatic context injection into AI requests is planned for commercial editions ([edition boundary](../README.md#edition-boundary))
 5. Advanced: [ARCHITECTURE.md](../ARCHITECTURE.md#phase-4-proxy-transport) - Planned integration architecture
 
 ### Use Case 5: "I want to deploy MaxiMinion for my team"
 1. Start: [README.md](../README.md) - Overview
-2. Plan: [BUSINESS_MODEL.md](../BUSINESS_MODEL.md#recommended-product-tiers) - Versioning
+2. Plan: [Pricing & editions](../README.md#-pricing--licensing) - Editions
 3. Architecture: [ARCHITECTURE.md](../ARCHITECTURE.md#deployment-architecture) - Deployment options
 4. Deploy: [GUIDES/deployment.md](GUIDES/deployment.md) - Hosting guide
 5. Scale: [ARCHITECTURE.md](../ARCHITECTURE.md#scalability-considerations) - Horizontal scaling
@@ -225,10 +225,10 @@ flowchart LR
 5. Reference: [ARCHITECTURE.md](../ARCHITECTURE.md) - System design
 
 ### Use Case 7: "I want to understand the business model"
-1. Overview: [BUSINESS_MODEL.md](../BUSINESS_MODEL.md#executive-summary) - Market opportunity
-2. Tiers: [BUSINESS_MODEL.md](../BUSINESS_MODEL.md#recommended-product-tiers) - Free/Pro/Enterprise
-3. Strategy: [BUSINESS_MODEL.md](../BUSINESS_MODEL.md#recommendation-optimal-product--deployment-strategy) - GTM strategy
-4. Vision: [BUSINESS_MODEL.md](../BUSINESS_MODEL.md#5-year-vision) - Long-term roadmap
+1. Editions: [Pricing & editions](../README.md#-pricing--licensing) - Free/Pro/Enterprise
+2. Boundary: [Edition boundary](../README.md#edition-boundary) - What stays in Community Edition and what is commercial
+3. Roadmap: [README roadmap](../README.md#-roadmap) - Community Edition items and commercial phases
+4. Note: the detailed business model and go-to-market plan are maintained privately
 
 ---
 
@@ -237,7 +237,7 @@ flowchart LR
 ### 👨‍💻 Individual Developer
 - [README.md](../README.md) - What is MaxiMinion?
 - [PHASE_1.md](PHASE_1.md) - Sanitize my code
-- [PHASE_4.md](PHASE_4.md) - Use in VS Code
+- [VS Code extension](../packages/vscode-extension/README.md) - Use in VS Code
 - [CONTRIBUTORS.md](../CONTRIBUTORS.md) - Contribute fixes/features
 
 **Time Investment:** 1-2 hours to get started
@@ -246,35 +246,35 @@ flowchart LR
 
 ### 🤝 Team Lead / Engineering Manager
 - [ARCHITECTURE.md](../ARCHITECTURE.md) - System design overview
-- [BUSINESS_MODEL.md](../BUSINESS_MODEL.md) - Pricing & deployment options
+- [Pricing & editions](../README.md#-pricing--licensing) - Pricing & deployment options
 - [PHASE_2.md](PHASE_2.md) - Codebase analysis capabilities
 - [PHASE_3.md](PHASE_3.md) - Documentation generation
-- [PHASE_4.md](PHASE_4.md) - IDE integration & deployment
+- [PHASE_4.md](PHASE_4.md) - Context transport foundations
 
 **Time Investment:** 2-4 hours to evaluate
 
 **Key Questions Answered:**
-- Can we deploy this on-premise? → See BUSINESS_MODEL.md
+- Can we deploy this on-premise? → See [Deployment options](../README.md#️-deployment-options)
 - What's the learning curve? → See CONTRIBUTORS.md
-- How much does it cost? → See BUSINESS_MODEL.md
+- How much does it cost? → See [Pricing & editions](../README.md#-pricing--licensing)
 - Can we integrate with our toolchain? → See ARCHITECTURE.md
 
 ---
 
 ### 🏢 Enterprise Customer / Security Officer
 - [ARCHITECTURE.md](../ARCHITECTURE.md#security-architecture) - Security & data handling
-- [BUSINESS_MODEL.md](../BUSINESS_MODEL.md#tier-3-enterprise-edition) - Enterprise features
-- [BUSINESS_MODEL.md](../BUSINESS_MODEL.md#data-residency--compliance) - Compliance & data residency
+- [Enterprise Edition](../README.md#enterprise-edition-2999month) - Planned Enterprise features
+- [Security guide](GUIDES/security.md#professional-and-enterprise-editions) - Compliance & data residency (planned for commercial editions)
 - [GUIDES/deployment.md](GUIDES/deployment.md) - Deployment architectures
 - [CONTRIBUTORS.md](../CONTRIBUTORS.md#advanced-topics) - Custom integrations
 
 **Time Investment:** 4-8 hours (plus technical due diligence)
 
 **Key Questions Answered:**
-- Is our data secure? → See ARCHITECTURE.md#security-architecture
-- Can we deploy in our data center? → See BUSINESS_MODEL.md
-- What compliance certifications? → See BUSINESS_MODEL.md
-- SLA guarantees? → See BUSINESS_MODEL.md
+- Is our data secure? → See ARCHITECTURE.md#security-architecture and [SECURITY_MODEL.md](SECURITY_MODEL.md)
+- Can we deploy in our data center? → See [Deployment options](../README.md#️-deployment-options)
+- What compliance certifications? → None for Community Edition; see [Security guide](GUIDES/security.md#professional-and-enterprise-editions)
+- SLA guarantees? → Planned for commercial editions; Community Edition is provided AS IS
 
 ---
 
@@ -319,7 +319,6 @@ flowchart LR
 maximinion.ai/
 ├── README.md                    # Project overview & quick start
 ├── ARCHITECTURE.md              # System design & component diagrams
-├── BUSINESS_MODEL.md            # Pricing, versioning, GTM strategy
 ├── CONTRIBUTORS.md              # Contribution guidelines
 
 📁 docs/
@@ -373,7 +372,9 @@ packages/                        # Source code (5 packages)
 
 **Phases 1-3:** Core libraries implemented and covered by unit tests
 
-**Phase 4:** Context and transport foundations; live IDE integration remains future work. The VS Code extension (0.5.0) runs locally and provides Copy for AI, token estimates, inline secret warnings, sanitization, the Context Pack (Librarian ranking within a token budget), and a dependency graph with import cycle highlighting.
+**Phase 4:** Context and transport foundations. The VS Code extension (0.5.0) runs locally and provides Copy for AI, token estimates, inline secret warnings, sanitization, the Context Pack (Librarian ranking within a token budget), and a dependency graph with import cycle highlighting. Live integration is split by edition:
+- *Community Edition:* Copilot Chat participant and Context Pack tool next ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)), then a local MCP server for other agents.
+- *Commercial editions:* automatic context injection into AI requests, hosted gateway, JetBrains, team-shared packs, governance ([#45](https://github.com/dev-rb-hub/maximinion-ce/issues/45)). See the [edition boundary](../README.md#edition-boundary).
 
 **Phase 5: The Evaluator** (Year 2)
 - Context quality metrics
