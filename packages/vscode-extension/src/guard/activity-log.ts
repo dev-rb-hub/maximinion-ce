@@ -22,8 +22,20 @@ export type ActivityEvent =
       remote?: { host?: string };
     }
   | { kind: 'preview'; command: string; source: string; redacted: number; scrubbing: boolean }
+  | {
+      kind: 'chat';
+      /** How the chat asked: the `@maximinion` participant or the Context Pack tool. */
+      via: string;
+      sources: string[];
+      redacted: number;
+      scrubbing: boolean;
+      tokens: number;
+      /** Files held back because they contain hidden Unicode. */
+      withheld: string[];
+    }
   | { kind: 'declined'; command: string; sources: string[]; reason: string }
-  | { kind: 'override-ignored'; settings: string[] };
+  | { kind: 'override-ignored'; settings: string[] }
+  | { kind: 'chat-setting'; enabled: boolean; available: boolean };
 
 const SOURCE_LIMIT = 20;
 
@@ -52,10 +64,21 @@ export function formatActivity(event: ActivityEvent): string {
       );
     case 'preview':
       return `Opened local preview (${event.command}): ${event.source}, ${event.redacted} redacted, ${scrubbing(event.scrubbing)}`;
+    case 'chat':
+      return (
+        `Shared with chat model (${event.via}): ${event.sources.length} source(s) [${listSources(event.sources)}], ` +
+        `${event.redacted} redacted, ${scrubbing(event.scrubbing)}, ~${event.tokens} tokens` +
+        (event.withheld.length > 0 ? `, held back for hidden Unicode: [${listSources(event.withheld)}]` : '')
+      );
     case 'declined':
       return `Not copied (${event.command}): [${listSources(event.sources)}], ${event.reason}`;
     case 'override-ignored':
       return `Ignored workspace setting(s) that would lower protection: ${event.settings.join(', ')}`;
+    case 'chat-setting':
+      return (
+        `Chat sharing turned ${event.enabled ? 'ON' : 'off'} in user settings (maximinion.chat.enabled)` +
+        (event.enabled && !event.available ? "; this editor doesn't support VS Code's chat APIs" : '')
+      );
   }
 }
 

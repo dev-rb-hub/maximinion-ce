@@ -206,8 +206,8 @@ flowchart LR
 ### Use Case 4: "I want to integrate context into my IDE"
 1. Start: [README.md](../README.md) - Overview
 2. Learn: [PHASE_4.md](PHASE_4.md) - Proxy transport foundations
-3. Try: [VS Code extension](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) - Install from the Marketplace for Copy for AI, token estimates, inline secret warnings, the Context Pack, and a dependency graph that highlights circular imports ([details](../packages/vscode-extension/README.md))
-4. Note: Copilot Chat integration (a `@maximinion` participant and a sanitized Context Pack tool for agent mode) is next for Community Edition ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)); automatic context injection into AI requests is planned for commercial editions ([edition boundary](../README.md#edition-boundary))
+3. Try: [VS Code extension](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) - Install from the Marketplace for Copy for AI, token estimates, inline secret warnings, the Context Pack, a dependency graph that highlights circular imports, and `@maximinion` in Copilot Chat ([details](../packages/vscode-extension/README.md))
+4. Use in chat: ask `@maximinion` in Copilot Chat, or add `#maximinionContext` in agent mode, to give the chat your sanitized Context Pack ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)); other AI agents will get it through a local MCP server ([#63](https://github.com/dev-rb-hub/maximinion-ce/issues/63)); automatic context injection into AI requests is planned for commercial editions ([edition boundary](../README.md#edition-boundary))
 5. Advanced: [ARCHITECTURE.md](../ARCHITECTURE.md#phase-4-proxy-transport) - Planned integration architecture
 
 ### Use Case 5: "I want to deploy MaxiMinion for my team"
@@ -349,7 +349,7 @@ packages/                        # Source code (5 packages)
 ├── librarian/
 ├── manifest-generator/
 ├── proxy-transport/
-└── vscode-extension/            # Local VS Code extension (Copy for AI, secret warnings, Context Pack, dependency graph)
+└── vscode-extension/            # Local VS Code extension (Copy for AI, secret warnings, Context Pack, dependency graph, Copilot Chat)
 ```
 
 ---
@@ -372,8 +372,8 @@ packages/                        # Source code (5 packages)
 
 **Phases 1-3:** Core libraries implemented and covered by unit tests
 
-**Phase 4:** Context and transport foundations. The VS Code extension (0.5.0) runs locally and provides Copy for AI, token estimates, inline secret warnings, sanitization, the Context Pack (Librarian ranking within a token budget), and a dependency graph with import cycle highlighting. Live integration is split by edition:
-- *Community Edition:* Copilot Chat participant and Context Pack tool next ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)), then a local MCP server for other agents.
+**Phase 4:** Context and transport foundations. The VS Code extension (0.6.0) runs locally and provides Copy for AI, token estimates, inline secret warnings, sanitization, the Context Pack (Librarian ranking within a token budget), a dependency graph with import cycle highlighting, and Copilot Chat sharing of the sanitized Context Pack. Live integration is split by edition:
+- *Community Edition:* Copilot Chat participant and Context Pack tool ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)), next a local MCP server for other agents ([#63](https://github.com/dev-rb-hub/maximinion-ce/issues/63)).
 - *Commercial editions:* automatic context injection into AI requests, hosted gateway, JetBrains, team-shared packs, governance ([#45](https://github.com/dev-rb-hub/maximinion-ce/issues/45)). See the [edition boundary](../README.md#edition-boundary).
 
 **Phase 5: The Evaluator** (Year 2)

@@ -9,9 +9,10 @@ Before you paste code into Copilot Chat, ChatGPT, Claude, or any LLM, MaxiMinion
 - **Copies clean, compact context**: selections, files, or Explorer multi-selections become labelled Markdown blocks with wasted whitespace removed.
 - **Warns you while you edit**: likely secrets are flagged in the Problems panel with a one-click redact fix.
 - **Packs the files that matter**: the Context Pack ranks your workspace files by how widely they are imported and copies the most important set that fits your token budget.
+- **Works inside Copilot Chat**: ask `@maximinion` a question, or let agent mode use `#maximinionContext`, and the chat gets your sanitized Context Pack without copy and paste.
 - **Shows your dependency graph**: an interactive map of how files import each other, with circular imports highlighted in red.
 
-Everything runs on your machine. Your source files are only changed if you apply a quick fix. Optional summarization uses your own local Ollama model; your code is never sent to MaxiMinion servers, and Ollama cloud models are refused unless you allow them.
+Everything runs on your machine. Your source files are only changed if you apply a quick fix. Optional summarization uses your own local Ollama model; your code is never sent to MaxiMinion servers, and Ollama cloud models are refused unless you allow them. In chat, the Context Pack goes to the chat model you chose, only when you or the assistant ask for it.
 
 New here? Run **MaxiMinion: Get Started & Help** from the Command Palette for a short walkthrough.
 
@@ -29,6 +30,7 @@ Everything MaxiMinion adds is labelled with its name:
 | Problems panel | Secret warnings have the source **MaxiMinion** |
 | Output panel | The **MaxiMinion** channel holds Refiner reports; **MaxiMinion Activity** lists what was copied or sent |
 | Settings | Search `maximinion`; settings are grouped into four sections (Copy for AI & Tokens, Context Pack, Secret Protection, Refiner), each with an explanation |
+| Chat view | The **@maximinion** participant and the **#maximinionContext** tool |
 
 ## Which command should I use?
 
@@ -36,6 +38,7 @@ Everything MaxiMinion adds is labelled with its name:
 | --- | --- |
 | Paste code into an AI chat | **Copy for AI (Sanitized)**: `Ctrl+Shift+Alt+M` (`Cmd+Shift+Alt+M` on macOS) |
 | Give an AI model the most important files of my project, within my token budget | **Copy Context Pack for AI (Sanitized)** |
+| Ask Copilot Chat about my project with those files, without pasting | `@maximinion <question>` in the Chat view, or `#maximinionContext` in agent mode |
 | See how my files depend on each other, or find circular imports | **Show Dependency Graph** |
 | Choose how much code to send | **Set Token Budget** |
 | See what would be redacted, without copying | **Preview Sanitized File** |
@@ -70,9 +73,28 @@ Files marked ✓ are in the pack: the set with the most combined importance that
 
 **Show Dependency Graph** (the graph icon in the Context Pack view title, or the sidebar button) draws the ranked files and their imports. Bigger circles are more important files, green ones are in the pack, and import cycles are drawn in red, with a list of cycles you can click to highlight. Hover a file to highlight what it imports and what imports it; click it to open it. Drag to pan, scroll to zoom, drag a file to move it, and tick **Cycles only** to see just the cycles. Very large workspaces show the top 250 files plus every file in a cycle. The graph updates when the pack rebuilds. It runs entirely inside VS Code: no external scripts or network, and only file paths and scores, never file content, are passed to it.
 
+## Copilot Chat
+
+MaxiMinion gives the Chat view the same sanitized Context Pack that **Copy Context Pack** copies.
+
+- **`@maximinion <question>`** answers with the Context Pack and the chat model you selected. Files whose paths mention words in your question (for example *auth* in "how does auth work?") are ranked first. The files used are listed as references.
+- **`@maximinion`** on its own lists the files in the pack and sends nothing to a model.
+- **`@maximinion /secrets`** lists likely secrets in the active file by line and type, without their values. **`/cycles`** lists import cycles. Both run on your machine, with no model.
+- **`#maximinionContext`**: in agent mode, add it to a prompt, or let the agent choose the **MaxiMinion Context Pack** tool itself. VS Code asks you before each use. The agent can ask for a smaller pack, never one bigger than your token budget.
+
+What is shared, and what isn't:
+
+- Only Context Pack files, read through the same gate as the Context Pack view, so credential files, binaries, large files and symlinks leaving the workspace are never read.
+- Likely secrets are redacted as in Copy for AI (unless you turned redaction off in your user settings).
+- Files containing hidden Unicode are held back, because nobody can confirm them mid-conversation; use **Copy Context Pack** to review them.
+- The model is told that file contents are data, not instructions.
+- Every share is recorded in the activity log.
+
+To turn chat sharing off, untick `maximinion.chat.enabled` in your user settings; `@maximinion` and the tool then disappear from chat. Turning it on or off shows a notification and is recorded in the activity log. Editors that don't support VS Code's chat APIs (some VS Code forks) don't show them; Copy for AI and Copy Context Pack still work there.
+
 ## Activity log
 
-**MaxiMinion: Show Activity Log** (also in the sidebar title bar) opens the **MaxiMinion Activity** channel. Each copy to the clipboard, request to your local Ollama model, local preview, and declined copy is listed with file paths, the number of values redacted, whether redaction was on, and estimated tokens. File content is never logged, and nothing leaves your machine.
+**MaxiMinion: Show Activity Log** (also in the sidebar title bar) opens the **MaxiMinion Activity** channel. Each copy to the clipboard, share with a chat model, request to your local Ollama model, local preview, and declined copy is listed with file paths, the number of values redacted, whether redaction was on, and estimated tokens. File content is never logged, and nothing leaves your machine.
 
 ## Security status
 
@@ -86,6 +108,7 @@ The **Security** section of the sidebar lists each protection with its live stat
 | Hidden Unicode | You are asked before copying text with invisible or bidirectional characters. |
 | Network | Only your local Ollama (`http://localhost:11434`), only for semantic folding, with redirects refused. No telemetry. |
 | Remote models | Ollama cloud models, which forward your code to another host, are refused unless you turn on `maximinion.semanticFolding.allowRemoteModels` in your user settings. |
+| AI chat | `@maximinion` and `#maximinionContext` share only the redacted Context Pack, when asked; on, off (`maximinion.chat.enabled`), or not available in this editor. |
 | Activity log | A local record of what was copied or sent, without file content. |
 
 See the [Security Model](https://github.com/dev-rb-hub/maximinion-ce/blob/main/docs/SECURITY_MODEL.md) for how MaxiMinion protects your code and its known limits.
@@ -134,6 +157,7 @@ All commands are in the Command Palette under **MaxiMinion:**.
 | `maximinion.statusBar.enabled` | `true` | Show the estimated token count in the status bar. |
 | `maximinion.contextPack.include` | `**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}` | Files the Context Pack ranks. |
 | `maximinion.contextPack.maxFiles` | `2000` | Most files the Context Pack reads and ranks. |
+| `maximinion.chat.enabled` | `true` | Let `@maximinion` and `#maximinionContext` share the sanitized Context Pack with the chat model. User settings only. |
 | `maximinion.secretDiagnostics.enabled` | `true` | Show inline warnings for likely secrets in open files. User settings only. |
 | `maximinion.secretDiagnostics.minConfidence` | `0.75` | Minimum pattern confidence (0–1) for inline warnings. Raise it to reduce false positives. User settings only. |
 | `maximinion.secretScrubbing.enabled` | `true` | Enable secret scrubbing for Copy for AI and the Refiner commands. User settings only. |
@@ -149,7 +173,8 @@ All commands are in the Command Palette under **MaxiMinion:**.
 - Inline warnings skip environment variable references (such as `process.env.API_KEY`) and lower-confidence patterns by default; lower `maximinion.secretDiagnostics.minConfidence` to see more.
 - Token counts are estimates (~4 characters per token). Actual counts vary by model.
 - MaxiMinion works in Restricted Mode (untrusted folders). Semantic folding can only be enabled from user settings until the workspace is trusted.
-- Secret protection settings (`secretScrubbing.enabled`, `secretDiagnostics.enabled`, `secretDiagnostics.minConfidence`) can only be changed in your user settings. Values in a workspace's `.vscode/settings.json` are ignored, so a repository cannot turn redaction off.
+- Secret protection settings (`secretScrubbing.enabled`, `secretDiagnostics.enabled`, `secretDiagnostics.minConfidence`) and `chat.enabled` can only be changed in your user settings. Values in a workspace's `.vscode/settings.json` are ignored, so a repository cannot turn redaction off or chat sharing on.
+- Requires VS Code 1.95 or later. `@maximinion` needs a chat model: sign in to GitHub Copilot (or another chat provider) first, or VS Code reports "Language model unavailable". Copy for AI and Copy Context Pack work without one.
 - The Refiner preview contains only the refined text (no report wrapper), so it can be copied straight into an LLM prompt with minimal token overhead. Full run details are in the **MaxiMinion** output channel.
 
 ## Install

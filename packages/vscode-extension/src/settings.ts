@@ -10,6 +10,7 @@ export const USER_ONLY_SETTINGS = [
   'secretDiagnostics.enabled',
   'secretDiagnostics.minConfidence',
   'semanticFolding.allowRemoteModels',
+  'chat.enabled',
 ] as const;
 
 export type UserOnlySetting = (typeof USER_ONLY_SETTINGS)[number];
@@ -41,12 +42,19 @@ export interface RawSettingsSource {
   settings: Record<string, unknown>;
 }
 
-/** Must match the defaults in package.json; a manifest test checks this. The defaults are the protective values. */
+/** Must match the defaults in package.json; a manifest test checks this. */
 export const USER_ONLY_DEFAULTS: Record<UserOnlySetting, boolean | number> = {
   'secretScrubbing.enabled': true,
   'secretDiagnostics.enabled': true,
   'secretDiagnostics.minConfidence': 0.75,
   'semanticFolding.allowRemoteModels': false,
+  'chat.enabled': true,
+};
+
+/** The protective value of on/off settings whose default is not the protective one. */
+const PROTECTIVE_BOOLEANS: Partial<Record<UserOnlySetting, boolean>> = {
+  // Chat sharing is on by default; turning it off is the stricter choice.
+  'chat.enabled': false,
 };
 
 /**
@@ -79,7 +87,7 @@ export function findIgnoredOverrides(
       const weakens =
         typeof effective === 'number'
           ? typeof attempted === 'number' && attempted > effective
-          : typeof attempted === 'boolean' && attempted !== USER_ONLY_DEFAULTS[key];
+          : typeof attempted === 'boolean' && attempted !== (PROTECTIVE_BOOLEANS[key] ?? USER_ONLY_DEFAULTS[key]);
       ignored.push({ key, attempted, effective, weakens, source });
     }
   }

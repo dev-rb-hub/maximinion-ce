@@ -1,4 +1,5 @@
 import * as vm from 'vm';
+import { effectiveBudget, focusPack } from '../src/chat/context';
 import { buildGraphData, renderGraphHtml, scriptJson } from '../src/context-pack/graph';
 import { createIgnoreMatcher } from '../src/context-pack/ignore';
 import {
@@ -115,6 +116,21 @@ describe('planContextPack', () => {
     );
     expect(describeBudget(planContextPack(files, 0))).toContain('Your token budget is off');
     expect(describeBudgetSize(8000)).toBe('about 31 KB or 800 lines of code');
+  });
+
+  test('a chat question moves files whose paths mention it into the pack first', () => {
+    const plan = planContextPack(
+      [...files, { path: 'src/auth/session.ts', content: 'export {};', tokens: 40 }],
+      60,
+    );
+
+    const focused = focusPack(plan, 'How does the auth session expire?', 60);
+    expect(focused.entries.find((entry) => entry.path === 'src/auth/session.ts')?.included).toBe(true);
+    expect(focused.entries.find((entry) => entry.path === 'src/main.ts')?.included).toBe(false);
+    expect(focused.totalTokens).toBeLessThanOrEqual(60);
+    expect(effectiveBudget(8000, 100_000)).toBe(8000);
+    expect(effectiveBudget(8000, 10)).toBe(500);
+    expect(effectiveBudget(0, 1000)).toBe(0);
   });
 });
 

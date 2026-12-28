@@ -68,7 +68,7 @@ We transform your codebase into **high-density semantic payloads** via four prec
 ### Phase 4️⃣ : Proxy Transport Foundations 🚀
 **Context Selection and Transport APIs**
 - Context selection, session, cache, and transport message-handling foundations
-- IDE adapter interfaces; live editor integration is not implemented yet (Community Edition: Copilot Chat integration, [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33); commercial editions: automatic context injection, see [Edition boundary](#edition-boundary))
+- IDE adapter interfaces. Community Edition integrates with Copilot Chat through the VS Code extension ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)); automatic context injection is planned for commercial editions (see [Edition boundary](#edition-boundary))
 - **Result:** TypeScript APIs for context queries and transport integration
 
 📖 [Learn More →](docs/PHASE_4.md) | 🧪 Tests: 34/34 ✅
@@ -83,7 +83,7 @@ We transform your codebase into **high-density semantic payloads** via four prec
 - ✅ TypeScript strict mode, full type coverage
 - ✅ Comprehensive documentation with 12+ Mermaid diagrams
 - ✅ Dual-licensed (MIT Phase 1-4, Commercial Phase 5-6)
-- 🧩 VS Code extension 0.5.0 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion): Copy for AI with token estimates, inline secret warnings, local sanitization, security guardrails, and the Context Pack with a dependency graph and import cycle highlighting
+- 🧩 VS Code extension 0.6.0 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion): Copy for AI with token estimates, inline secret warnings, local sanitization, security guardrails, the Context Pack with a dependency graph and import cycle highlighting, and Copilot Chat (`@maximinion`, `#maximinionContext`)
 
 **Verified Capabilities:**
 - 🎯 **Privacy:** Pattern-based secret detection and redaction; review output before sharing
@@ -224,7 +224,7 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 ### Community Edition (Free)
 - ✅ Core libraries for Phases 1-4
 - ✅ MIT License (perpetual)
-- ✅ Refiner CLI + local VS Code extension (Copy for AI, token estimates, inline secret warnings, Context Pack, dependency graph with import cycles)
+- ✅ Refiner CLI + local VS Code extension (Copy for AI, token estimates, inline secret warnings, Context Pack, dependency graph with import cycles, Copilot Chat `@maximinion`)
 - ✅ Local deployment only
 - 📍 **For:** Individuals, open-source projects, evaluation
 
@@ -250,7 +250,7 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 
 Professional and Enterprise editions are planned and not yet available.
 
-- **Community Edition** includes everything that runs on your machine when you, or your AI assistant, ask for it: Copy for AI, token estimates, secret warnings, the Context Pack, the dependency graph, and the planned Copilot Chat integration ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)) and local MCP server.
+- **Community Edition** includes everything that runs on your machine when you, or your AI assistant, ask for it: Copy for AI, token estimates, secret warnings, the Context Pack, the dependency graph, the Copilot Chat integration ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)), and the planned local MCP server ([#63](https://github.com/dev-rb-hub/maximinion-ce/issues/63)).
 - **Commercial editions** add what runs automatically, hosted, or across a team: automatic context injection into AI requests (the original Phase 4 proxy design), the hosted gateway, JetBrains, team-shared packs, and governance controls ([#45](https://github.com/dev-rb-hub/maximinion-ce/issues/45)).
 
 ## Licensing & Compliance
@@ -298,14 +298,14 @@ Professional and Enterprise editions are planned and not yet available.
 | 🔜 Later | Context Pack: local embedding-based deduplication before budget selection | [#51](https://github.com/dev-rb-hub/maximinion-ce/issues/51) |
 | 🔜 Later | User-defined secret patterns and extra sensitive paths (user settings only) | [#44](https://github.com/dev-rb-hub/maximinion-ce/issues/44) |
 | 🔜 Later | Per-function semantic folding that keeps signatures | [#36](https://github.com/dev-rb-hub/maximinion-ce/issues/36) |
-| 🔜 Next (0.6.0) | Copilot Chat integration: `@maximinion` chat participant and a sanitized Context Pack tool for agent mode | [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33) |
-| 🔜 Later | Local MCP server exposing the sanitized Context Pack to other AI agents | — |
+| ✅ 0.6.0 | Copilot Chat integration: `@maximinion` chat participant and a sanitized Context Pack tool for agent mode | [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33) |
+| 🔜 Next | Local MCP server exposing the sanitized Context Pack to other AI agents (Claude Code, Cursor, Cline, JetBrains and others) | [#63](https://github.com/dev-rb-hub/maximinion-ce/issues/63) |
 
 ### Core libraries and commercial editions
 
 **Phase 1-3:** Core libraries implemented and covered by unit tests
 
-**Phase 4:** Context and transport foundations implemented. Live integration is split by edition: Copilot Chat and MCP in Community Edition ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)), automatic context injection in commercial editions (see [Edition boundary](#edition-boundary)).
+**Phase 4:** Context and transport foundations implemented. Live integration is split by edition: Copilot Chat ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)) and a local MCP server ([#63](https://github.com/dev-rb-hub/maximinion-ce/issues/63)) in Community Edition, automatic context injection in commercial editions (see [Edition boundary](#edition-boundary)).
 
 **Phase 5: The Evaluator** (Year 2)
 - Quality metrics & LLM reasoning scoring
@@ -350,7 +350,7 @@ npm run build  # Compile all packages
 | Lines of Code | ~8,000 |
 | Dependencies | 548 packages audited, 0 known vulnerabilities |
 | License | MIT (Community), Commercial (Enterprise) |
-| VS Code Extension | 0.5.0 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
+| VS Code Extension | 0.6.0 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
 
 ---
 
@@ -376,7 +376,7 @@ A: Yes, Community Edition (Phases 1-4) is MIT-licensed and free forever. Profess
 A: No. Community Edition runs entirely locally. The planned Professional/Enterprise editions will use managed cloud servers (your choice of region, data stays encrypted).
 
 **Q: Can I use this in production?**  
-A: The core packages have passing unit tests, but live editor integration (Copilot Chat, [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)) is not released yet. Validate the specific workflow and security requirements before production use. SLA guarantees and support are planned for the Professional/Enterprise editions.
+A: The core packages and the VS Code extension have passing unit tests. Validate the specific workflow and security requirements before production use. SLA guarantees and support are planned for the Professional/Enterprise editions.
 
 **Q: What's the learning curve?**  
 A: ~30 minutes for basic usage, ~2 hours for full system understanding. See [docs/index.md](docs/index.md).
@@ -420,7 +420,7 @@ MaxiMinion.AI stands on the shoulders of giants:
 
 ---
 
-**Status:** Core tests pass; VS Code extension 0.5.0 is published on the Visual Studio Marketplace
+**Status:** Core tests pass; VS Code extension 0.6.0 is published on the Visual Studio Marketplace
 
 **Last Updated:** 2026-12-21  
 **Maintained By:** MaxiMinion.AI Team

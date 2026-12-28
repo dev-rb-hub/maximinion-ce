@@ -27,6 +27,8 @@ export interface PostureInputs {
   remoteModels: boolean;
   trusted: boolean;
   ignoredOverrides: IgnoredOverride[];
+  /** `maximinion.chat.enabled` from user settings, and whether this editor has the chat APIs. */
+  chat: { enabled: boolean; available: boolean };
 }
 
 /**
@@ -122,6 +124,19 @@ export function getSecurityPosture(inputs: PostureInputs): PostureRow[] {
     },
     {
       layer: 'Egress',
+      control: 'AI chat',
+      state: !inputs.chat.enabled ? 'off' : !inputs.chat.available ? 'info' : inputs.scrubbing ? 'on' : 'warn',
+      status: !inputs.chat.enabled
+        ? 'Off in your user settings: @maximinion and #maximinionContext share nothing.'
+        : !inputs.chat.available
+          ? "This editor doesn't support VS Code's chat APIs, so nothing is shared through chat. Copy for AI still works."
+          : '@maximinion and the #maximinionContext tool share only the Context Pack, read through the workspace scan gate, ' +
+            'and only when you or the assistant asks; each tool call asks you first. Files with hidden Unicode are held back. ' +
+            (inputs.scrubbing ? 'Likely secrets are redacted.' : 'Secret redaction is OFF in your user settings.'),
+      enforcedBy: 'chat/participant.ts: preparePack(), chat/context.ts: buildChatContext(), settings.ts: userSetting()',
+    },
+    {
+      layer: 'Egress',
       control: 'Telemetry',
       state: 'on',
       status: 'None. MaxiMinion sends nothing about you or your code.',
@@ -131,7 +146,7 @@ export function getSecurityPosture(inputs: PostureInputs): PostureRow[] {
       layer: 'Activity log',
       control: 'Activity log',
       state: 'on',
-      status: 'Records copies, local model requests, previews and declined copies. Paths and counts only.',
+      status: 'Records copies, chat shares, local model requests, previews and declined copies. Paths and counts only.',
       enforcedBy: 'guard/activity-log.ts, guard/egress.ts: copyToClipboard()',
     },
     {

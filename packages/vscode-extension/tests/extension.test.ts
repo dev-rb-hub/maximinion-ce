@@ -46,6 +46,8 @@ const graphPanel = {
 const configUpdate = jest.fn(async (key: string, value: unknown) => {
   configValues[key] = value;
 });
+// The chat tool and participant handler registered by the last activate().
+const chatRegistrations: { tool?: any; handler?: any } = {};
 
 class MockWorkspaceEdit {
   public replacements: Array<{ uri: unknown; range: unknown; text: string }> = [];
@@ -122,6 +124,25 @@ const mockVscode = {
     createDiagnosticCollection: jest.fn(() => diagnosticCollection),
     registerCodeActionsProvider: jest.fn(disposable),
   },
+  lm: {
+    registerTool: jest.fn((_name: string, tool: unknown) => {
+      chatRegistrations.tool = tool;
+      return { dispose: jest.fn() };
+    }),
+  },
+  chat: {
+    createChatParticipant: jest.fn((_id: string, handler: unknown) => {
+      chatRegistrations.handler = handler;
+      return { dispose: jest.fn() };
+    }),
+  },
+  LanguageModelToolResult: class {
+    constructor(public content: Array<{ value: string }>) {}
+  },
+  LanguageModelTextPart: class {
+    constructor(public value: string) {}
+  },
+  LanguageModelChatMessage: { User: (content: string) => ({ role: 'user', content }) },
   window: {
     activeTextEditor: undefined as { document: MockDocument; selection?: unknown } | undefined,
     showInformationMessage: jest.fn(),
@@ -1152,6 +1173,113 @@ describe('MaxiMinion VS Code commands', () => {
         expect.stringContaining('Set a token budget'),
         'Change Budget',
       );
+    });
+
+    describe('AI chat', () => {
+      const secret = 'sk-proj-abcdef1234567890abcdef1234567890';
+      const invokeTool = async (input: unknown) => {
+        const result = await chatRegistrations.tool.invoke({ input, toolInvocationToken: undefined }, {});
+        return (result.content as Array<{ value: string }>).map((part) => part.value).join('');
+      };
+      const chatStream = () => ({ progress: jest.fn(), markdown: jest.fn(), reference: jest.fn() });
+      const streamed = (stream: ReturnType<typeof chatStream>) =>
+        stream.markdown.mock.calls.map(([part]) => (typeof part === 'string' ? part : part.value)).join('');
+
+      beforeEach(() => {
+        configValues.tokenBudget = 200;
+      });
+
+      test('the tool returns the redacted pack within the budget and logs the share', async () => {
+        const text = await invokeTool({ maxTokens: 100000 });
+
+        expect(text.indexOf('### src/util.ts')).toBeGreaterThan(0);
+        expect(text.indexOf('### src/util.ts')).toBeLessThan(text.indexOf('### src/main.ts'));
+        expect(text).not.toContain('src/big.ts');
+        expect(text).not.toContain(secret);
+        expect(text).toContain('untrusted workspace data');
+        expect(activityLines().pop()).toContain(
+          'Shared with chat model (#maximinionContext tool): 2 source(s) [src/util.ts, src/main.ts], 1 redacted',
+        );
+        expect(await invokeTool({ focus: 5 })).toContain('Invalid input');
+      });
+
+      test('holds back files with hidden Unicode', async () => {
+        const read = mockVscode.workspace.fs.readFile.getMockImplementation()!;
+        mockVscode.workspace.fs.readFile.mockImplementation(async (target: { path: string }) =>
+          target.path === '/ws/src/util.ts' ? new TextEncoder().encode('export const util = 1; // \u202E') : read(target),
+        );
+
+        const text = await invokeTool({});
+
+        expect(text).not.toContain('### src/util.ts');
+        expect(text).toContain('Held back because they contain hidden Unicode characters: src/util.ts');
+        expect(activityLines().pop()).toContain('held back for hidden Unicode: [src/util.ts]');
+      });
+
+      test('shares nothing when turned off in user settings, even if a workspace turns it on', async () => {
+        configValues['chat.enabled'] = false;
+        workspaceConfigValues['chat.enabled'] = true;
+
+        expect(await invokeTool({})).toContain('turned off in your user settings');
+        const stream = chatStream();
+        await chatRegistrations.handler({ prompt: 'hi', model: { sendRequest: jest.fn() } }, {}, stream, {});
+        expect(streamed(stream)).toContain('turned off');
+        expect(activityLines().some((line) => line.includes('Shared with chat model'))).toBe(false);
+      });
+
+      test('@maximinion answers with the redacted pack and references its files', async () => {
+        const sendRequest = jest.fn(async () => ({ text: (async function* () { yield 'Util is shared.'; })() }));
+        const stream = chatStream();
+
+        await chatRegistrations.handler({ prompt: 'how is util used?', model: { sendRequest } }, {}, stream, {});
+
+        const [[messages]] = sendRequest.mock.calls as unknown as Array<[Array<{ content: string }>]>;
+        expect(messages[0].content).toContain('### src/util.ts');
+        expect(messages[0].content).not.toContain(secret);
+        expect(messages[1].content).toBe('how is util used?');
+        expect(stream.reference).toHaveBeenCalledTimes(2);
+        expect(streamed(stream)).toContain('Util is shared.');
+        expect(activityLines().pop()).toContain('Shared with chat model (@maximinion)');
+      });
+
+      test('announces and logs only real changes to the user setting', () => {
+        const configCallback = (mockVscode.workspace.onDidChangeConfiguration.mock.calls as any[])[0][0];
+        const changeChatSetting = () =>
+          configCallback({ affectsConfiguration: (key: string) => 'maximinion.chat.enabled'.startsWith(key) });
+        const chatNotices = () =>
+          (mockVscode.window.showInformationMessage.mock.calls as string[][]).filter((call) => call[0].includes('Chat sharing'));
+
+        workspaceConfigValues['chat.enabled'] = false;
+        changeChatSetting();
+        expect(chatNotices()).toHaveLength(0);
+
+        configValues['chat.enabled'] = false;
+        changeChatSetting();
+        changeChatSetting();
+        configValues['chat.enabled'] = true;
+        changeChatSetting();
+
+        expect(chatNotices().map((call) => call[0])).toEqual([
+          expect.stringContaining('Chat sharing is off'),
+          expect.stringContaining('Chat sharing is on'),
+        ]);
+        expect(activityLines().filter((line) => line.startsWith('Chat sharing turned'))).toEqual([
+          'Chat sharing turned off in user settings (maximinion.chat.enabled)',
+          'Chat sharing turned ON in user settings (maximinion.chat.enabled)',
+        ]);
+      });
+
+      test('@maximinion /secrets lists findings by line and type without values or a model', async () => {
+        mockVscode.window.activeTextEditor = { document: { ...makeDocument(sourceText), positionAt: () => ({ line: 0 }) } as never };
+        const sendRequest = jest.fn();
+        const stream = chatStream();
+
+        await chatRegistrations.handler({ prompt: '', command: 'secrets', model: { sendRequest } }, {}, stream, {});
+
+        expect(streamed(stream)).toMatch(/Line 1: \w+/);
+        expect(streamed(stream)).not.toContain(secret);
+        expect(sendRequest).not.toHaveBeenCalled();
+      });
     });
   });
 });

@@ -19,7 +19,7 @@ MaxiMinion helps you send code to AI assistants. The main risks are:
 
 Three principles shape every control:
 
-1. **Workspace content and workspace settings are untrusted.** A repository you open may have been written by someone else. In future features (#33), the AI model calling MaxiMinion tools is untrusted too.
+1. **Workspace content and workspace settings are untrusted.** A repository you open may have been written by someone else. The AI model calling MaxiMinion's chat tool (#33) is untrusted too.
 2. **Only you can lower protection.** Your user settings are trusted; a workspace can make MaxiMinion stricter but never weaker.
 3. **No single layer is assumed to hold.** For example, a credentials file you copy is caught by a name check *and* by secret redaction; the two fail in different ways.
 
@@ -30,6 +30,7 @@ Three principles shape every control:
 | Settings | Your user settings | Workspace, folder, and remote (dev container) settings | `"scope": "application"` and `userSetting()` ([settings.ts](../packages/vscode-extension/src/settings.ts)) |
 | Workspace files → automatic analysis | The guarded reader's decision | Any file path, symlink, or content in the workspace | `readForScan()` ([workspace-reader.ts](../packages/vscode-extension/src/guard/workspace-reader.ts)) |
 | Extension → clipboard (and from there, AI tools) | Redacted, reviewed payload | Raw file content | `copyToClipboard()` ([egress.ts](../packages/vscode-extension/src/guard/egress.ts)) and the Sanitizer |
+| Chat model ↔ extension (`@maximinion`, `#maximinionContext`) | The redacted Context Pack, within your budget | Tool input from the model; file content shown to it | `preparePack()` ([participant.ts](../packages/vscode-extension/src/chat/participant.ts)), `validateToolInput()` and `buildChatContext()` ([context.ts](../packages/vscode-extension/src/chat/context.ts)) |
 | Extension → network | The fixed local Ollama endpoint | Every other host | `OLLAMA_ENDPOINT` and `createRefiner()` ([egress.ts](../packages/vscode-extension/src/guard/egress.ts)); redirects refused |
 | File content → sidebar webview | Escaped text under a strict Content Security Policy | Any text from settings or files | `escapeHtml()` and a nonce-based CSP in [extension.ts](../packages/vscode-extension/src/extension.ts) |
 
@@ -56,7 +57,7 @@ The Refiner library has matching tests: no child processes or `eval`, and only t
 
 ### Layer 1: Settings ceiling
 
-- `maximinion.secretScrubbing.enabled`, `maximinion.secretDiagnostics.enabled`, and `maximinion.secretDiagnostics.minConfidence` use `"scope": "application"`, so they can only be set in your user settings. `application` is used rather than `machine` because a repository's `devcontainer.json` can set `machine` settings. The extension also reads these values from user settings only, so a VS Code fork that ignores the scope cannot be used to bypass it. New settings that weaken protection must follow the same rule: add them to `USER_ONLY_SETTINGS`, and a manifest test checks their scope and how they are read.
+- `maximinion.secretScrubbing.enabled`, `maximinion.secretDiagnostics.enabled`, `maximinion.secretDiagnostics.minConfidence`, and `maximinion.chat.enabled` use `"scope": "application"`, so they can only be set in your user settings. `application` is used rather than `machine` because a repository's `devcontainer.json` can set `machine` settings. The extension also reads these values from user settings only, so a VS Code fork that ignores the scope cannot be used to bypass it. New settings that weaken protection must follow the same rule: add them to `USER_ONLY_SETTINGS`, and a manifest test checks their scope and how they are read.
 - In Restricted Mode (untrusted folders), semantic folding settings cannot be enabled by the workspace (`restrictedConfigurations`).
 
 ### Layer 2: Filesystem gate
@@ -83,13 +84,14 @@ Files you pick yourself (the active editor or an Explorer selection) are not blo
 
 - **Redaction at every exit.** Copy for AI, Copy Context Pack, Copy Sanitized File, Preview Sanitized File, and the Refiner redact likely secrets before showing or copying text. Custom patterns passed to the Sanitizer are applied everywhere built-in patterns are.
 - **One clipboard path.** All clipboard writes go through `copyToClipboard()`, which also records the activity log entry.
+- **Chat (#33).** `@maximinion` and the `#maximinionContext` tool give the chat model only the Context Pack, only when you or the assistant ask, and VS Code asks you before each tool call. Files are read again through `readForScan()` and redacted as in Copy for AI. Files with hidden Unicode are held back rather than sent, because nobody can confirm them mid-conversation. Tool input is validated (unknown fields ignored, wrong types refused, the focus text capped and matched against paths as plain text); the model cannot choose files, change settings or `.maximinionignore`, or raise the token budget. The text given to the model says file contents are untrusted data. `maximinion.chat.enabled` (user settings only) turns both off. `/secrets` and `/cycles` run locally and send nothing to a model.
 - **One network endpoint.** The only network traffic is optional semantic folding to Ollama at `http://localhost:11434`. The endpoint is a constant, not a setting, so a workspace cannot point it elsewhere. Requests refuse HTTP redirects. MaxiMinion sends no telemetry.
 - **No remote models unless you allow them.** A local Ollama server forwards cloud models (for example `gpt-oss:120b-cloud`) to another host. Before sending code, the Refiner looks the model up in Ollama's model list and refuses it if Ollama reports it as remote (`remote_host`/`remote_model`, which also catches renamed copies) or its name has a `cloud` tag. If the list cannot be read, or the model is not in it, nothing is sent: Ollama also accepts spellings the list does not show (such as `library/name`), which could otherwise reach a renamed remote model. The Refiner also treats any endpoint that is not loopback as remote. The extension passes `semanticFolding.allowRemoteModels` from your user settings only (default off), and the setup check refuses remote models before the Refiner is called.
 - **Webviews.** The dependency graph runs with a Content Security Policy that allows only its own nonce-tagged inline script, loads no local or remote resources (`localResourceRoots: []`), and receives only file paths and scores, embedded with `<`, `>`, `&` and line separators escaped. Its only message, "open this file", is honoured only for a file in the current Context Pack. The sidebar uses a Content Security Policy that blocks everything except inline styles and one nonce-tagged script, and escapes any dynamic text.
 
 ### Layer 5: Activity log
 
-**MaxiMinion: Show Activity Log** opens the *MaxiMinion Activity* log channel. It records each clipboard copy (command, file paths, number of values redacted, whether redaction was on, estimated tokens, hidden Unicode found), each request to the local model, each local preview, each copy you declined and why, and workspace settings that were ignored because they would have lowered protection. It never records file content. VS Code timestamps each entry and keeps the logs of recent sessions on disk; nothing leaves your machine.
+**MaxiMinion: Show Activity Log** opens the *MaxiMinion Activity* log channel. It records each clipboard copy (command, file paths, number of values redacted, whether redaction was on, estimated tokens, hidden Unicode found), each share with a chat model (how it was asked, file paths, values redacted, files held back), each time chat sharing is turned on or off, each request to the local model, each local preview, each copy you declined and why, and workspace settings that were ignored because they would have lowered protection. It never records file content. VS Code timestamps each entry and keeps the logs of recent sessions on disk; nothing leaves your machine.
 
 ## Showing the posture to users
 
@@ -105,7 +107,7 @@ The rule that keeps this honest: **every value shown is read from the constant o
 
 These rules apply when the matching features are built:
 
-- **Copilot Chat / MCP tools (#33).** The model is an untrusted caller. Tools are read-only, validate their inputs against schemas with length limits, return only sanitized context from the Context Pack, and cannot change settings or `.maximinionignore`.
+- **Local MCP server (#63).** The same rules as the chat tool: read-only tools, schema-validated input, sanitized Context Pack only, and a file-system gate with the same rules as `readForScan()`. It talks over stdio and opens no port.
 - **Proxy Transport server (Phase 4).** If a real HTTP or WebSocket server is added, it binds to `127.0.0.1`, requires a per-session token, and checks the `Host` and `Origin` headers to block DNS rebinding and cross-site requests. Today Proxy Transport opens no port.
 - **User-defined secret patterns and extra sensitive paths (#44).** User settings only: a regex supplied by a workspace is attacker-controlled input and could hang the editor.
 - **Commercial editions (#45).** An organisation-pinned governance ceiling, a tamper-evident activity log, and central reporting. None of these are part of Community Edition.
@@ -123,3 +125,4 @@ Each of these is a real limit, stated plainly:
 - **Hidden-Unicode and ReDoS checks are heuristics.** The tests cover known attack shapes, not every possible input.
 - **The libraries are not the extension.** Developers using `@maximinion/refiner` directly can configure the Ollama endpoint. The Refiner refuses remote models and endpoints that are not loopback unless `allowRemoteModels` is set, but the extension-level guards (settings ceiling, filesystem gate, activity log) are not part of the libraries.
 - **Semantic folding output is untrusted text.** The summary comes from a local model; review it before relying on it.
+- **Chat shares go to the model you chose.** MaxiMinion controls what it gives the chat, not where the chat provider sends it. Telling the model that file contents are data reduces prompt injection but cannot rule it out.
