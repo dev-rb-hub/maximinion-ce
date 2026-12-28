@@ -91,7 +91,7 @@ Files you pick yourself (the active editor or an Explorer selection) are not blo
 
 ### Layer 5: Activity log
 
-**MaxiMinion: Show Activity Log** opens the *MaxiMinion Activity* log channel. It records each clipboard copy (command, file paths, number of values redacted, whether redaction was on, estimated tokens, hidden Unicode found), each share with a chat model (how it was asked, file paths, values redacted, files held back), each request to the local model, each local preview, each copy you declined and why, and workspace settings that were ignored because they would have lowered protection. It never records file content. VS Code timestamps each entry and keeps the logs of recent sessions on disk; nothing leaves your machine.
+**MaxiMinion: Show Activity Log** opens the *MaxiMinion Activity* log channel. It records each clipboard copy (command, file paths, number of values redacted, whether redaction was on, estimated tokens, hidden Unicode found), each share with a chat model (how it was asked, file paths, values redacted, files held back), each time chat sharing is turned on or off, each request to the local model, each local preview, each copy you declined and why, and workspace settings that were ignored because they would have lowered protection. It never records file content. VS Code timestamps each entry and keeps the logs of recent sessions on disk; nothing leaves your machine.
 
 ## Showing the posture to users
 

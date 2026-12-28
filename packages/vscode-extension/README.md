@@ -90,7 +90,7 @@ What is shared, and what isn't:
 - The model is told that file contents are data, not instructions.
 - Every share is recorded in the activity log.
 
-To turn chat sharing off, untick `maximinion.chat.enabled` in your user settings; `@maximinion` and the tool then disappear from chat. Editors that don't support VS Code's chat APIs (some VS Code forks) don't show them; Copy for AI and Copy Context Pack still work there.
+To turn chat sharing off, untick `maximinion.chat.enabled` in your user settings; `@maximinion` and the tool then disappear from chat. Turning it on or off shows a notification and is recorded in the activity log. Editors that don't support VS Code's chat APIs (some VS Code forks) don't show them; Copy for AI and Copy Context Pack still work there.
 
 ## Activity log
 

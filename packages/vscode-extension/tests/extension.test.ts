@@ -1242,6 +1242,33 @@ describe('MaxiMinion VS Code commands', () => {
         expect(activityLines().pop()).toContain('Shared with chat model (@maximinion)');
       });
 
+      test('announces and logs only real changes to the user setting', () => {
+        const configCallback = (mockVscode.workspace.onDidChangeConfiguration.mock.calls as any[])[0][0];
+        const changeChatSetting = () =>
+          configCallback({ affectsConfiguration: (key: string) => 'maximinion.chat.enabled'.startsWith(key) });
+        const chatNotices = () =>
+          (mockVscode.window.showInformationMessage.mock.calls as string[][]).filter((call) => call[0].includes('Chat sharing'));
+
+        workspaceConfigValues['chat.enabled'] = false;
+        changeChatSetting();
+        expect(chatNotices()).toHaveLength(0);
+
+        configValues['chat.enabled'] = false;
+        changeChatSetting();
+        changeChatSetting();
+        configValues['chat.enabled'] = true;
+        changeChatSetting();
+
+        expect(chatNotices().map((call) => call[0])).toEqual([
+          expect.stringContaining('Chat sharing is off'),
+          expect.stringContaining('Chat sharing is on'),
+        ]);
+        expect(activityLines().filter((line) => line.startsWith('Chat sharing turned'))).toEqual([
+          'Chat sharing turned off in user settings (maximinion.chat.enabled)',
+          'Chat sharing turned ON in user settings (maximinion.chat.enabled)',
+        ]);
+      });
+
       test('@maximinion /secrets lists findings by line and type without values or a model', async () => {
         mockVscode.window.activeTextEditor = { document: { ...makeDocument(sourceText), positionAt: () => ({ line: 0 }) } as never };
         const sendRequest = jest.fn();

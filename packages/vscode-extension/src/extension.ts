@@ -755,6 +755,26 @@ function chatSettings(): ChatSettings {
   };
 }
 
+// The chat sharing state last seen, so only real changes to the user setting are announced.
+let chatEnabled: boolean | undefined;
+
+/** Tells the user, and records in the activity log, when chat sharing is turned on or off. */
+function announceChatSetting(): void {
+  const enabled = chatSettings().enabled;
+  if (enabled === chatEnabled) return;
+  chatEnabled = enabled;
+  const available = chatAvailable();
+  activityLog.record({ kind: 'chat-setting', enabled, available });
+  const message = !enabled
+    ? 'Chat sharing is off: @maximinion and #maximinionContext are hidden and share nothing.'
+    : available
+      ? 'Chat sharing is on: @maximinion and #maximinionContext can share your sanitized Context Pack with the chat model when asked.'
+      : "Chat sharing is on, but this editor doesn't support VS Code's chat APIs (some VS Code forks don't), so @maximinion and #maximinionContext aren't available here. Copy for AI still works.";
+  void info(message, 'Show Activity Log').then((choice) => {
+    if (choice === 'Show Activity Log') activityLog.show();
+  });
+}
+
 function offerBudgetSetting(message: string): void {
   void warn(message, 'Change Budget').then((choice) => {
     if (choice === 'Change Budget') void setTokenBudget();
@@ -1295,10 +1315,8 @@ export function activate(context: vscode.ExtensionContext): void {
       if (event.affectsConfiguration('maximinion.semanticFolding')) {
         scheduleFoldingEnforcement();
       }
-      if (event.affectsConfiguration('maximinion.chat.enabled') && chatSettings().enabled && !chatAvailable()) {
-        void info(
-          "Chat sharing is on, but this editor doesn't support VS Code's chat APIs (some VS Code forks don't), so @maximinion and #maximinionContext aren't available here. Copy for AI still works.",
-        );
+      if (event.affectsConfiguration('maximinion.chat.enabled')) {
+        announceChatSetting();
       }
       if (event.affectsConfiguration('maximinion.contextPack')) {
         contextPack.schedule();
@@ -1350,6 +1368,7 @@ export function activate(context: vscode.ExtensionContext): void {
   diagnostics.refreshAll();
   statusBar.update();
   registerChat(context, { pack: contextPack, activityLog, settings: chatSettings });
+  chatEnabled = chatSettings().enabled;
   void refreshFoldingStatus(false);
   showNoticeOnce(context);
 

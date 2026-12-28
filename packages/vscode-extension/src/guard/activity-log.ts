@@ -34,7 +34,8 @@ export type ActivityEvent =
       withheld: string[];
     }
   | { kind: 'declined'; command: string; sources: string[]; reason: string }
-  | { kind: 'override-ignored'; settings: string[] };
+  | { kind: 'override-ignored'; settings: string[] }
+  | { kind: 'chat-setting'; enabled: boolean; available: boolean };
 
 const SOURCE_LIMIT = 20;
 
@@ -73,6 +74,11 @@ export function formatActivity(event: ActivityEvent): string {
       return `Not copied (${event.command}): [${listSources(event.sources)}], ${event.reason}`;
     case 'override-ignored':
       return `Ignored workspace setting(s) that would lower protection: ${event.settings.join(', ')}`;
+    case 'chat-setting':
+      return (
+        `Chat sharing turned ${event.enabled ? 'ON' : 'off'} in user settings (maximinion.chat.enabled)` +
+        (event.enabled && !event.available ? "; this editor doesn't support VS Code's chat APIs" : '')
+      );
   }
 }
 
