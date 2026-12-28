@@ -6,7 +6,7 @@ Answers to common questions about sharing code with AI coding assistants safely,
 
 Install the [MaxiMinion extension](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) and use `@maximinion` or `#maximinionContext` in Copilot Chat instead of pasting code. Likely secrets (API keys, cloud credentials, tokens, private keys, database URLs with passwords) are replaced with `[REDACTED_…]` before the chat sees them, and credential files such as `.env` are never read. For anything you paste yourself, use **Copy for AI** (`Ctrl+Shift+Alt+M`), which redacts the copy.
 
-Detection is pattern-based, so review what you share. Your organisation's Copilot content exclusion settings, if you have them, still apply; MaxiMinion adds redaction inside the files Copilot can see.
+Detection is pattern-based, so review what you share. MaxiMinion does not read your organisation's Copilot content exclusion settings, so the Context Pack and `@maximinion` can still include a file your organisation excluded from Copilot. Add those paths to a `.maximinionignore` file (gitignore syntax) at the root of the workspace folder, or turn chat sharing off with `maximinion.chat.enabled`.
 
 ## How do I find secrets in my code before sharing it with AI?
 
@@ -34,7 +34,7 @@ Yes. Bidirectional controls and invisible characters can hide text that a person
 
 ## Does MaxiMinion send my code anywhere?
 
-No, not by itself. It has no telemetry, no account, and no servers. Code goes only where you send it: your clipboard, the chat model you chose in VS Code when you use `@maximinion` or `#maximinionContext`, or, if you turn on optional semantic folding, a local Ollama model. Every share is recorded in **MaxiMinion: Show Activity Log** (paths and counts, never content). See the [Security Model](SECURITY_MODEL.md).
+No, not by itself. It has no telemetry, no account, and no servers. Code goes only where you send it: your clipboard, the chat model you chose in VS Code when you use `@maximinion` or `#maximinionContext`, or, if you turn on optional semantic folding, your local Ollama server. Folding uses local models only, unless you also turn on `maximinion.semanticFolding.allowRemoteModels` in your user settings: Ollama then forwards code sent to cloud models (for example `gpt-oss:120b-cloud`) to another host. Every share is recorded in **MaxiMinion: Show Activity Log** (paths and counts, never content). See the [Security Model](SECURITY_MODEL.md).
 
 ## Can a repository turn these protections off?
 

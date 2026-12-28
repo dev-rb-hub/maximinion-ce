@@ -26,7 +26,7 @@ MaxiMinion.AI solves the **Context Paradox**: the phenomenon where providing mor
 - **Fewer leaked secrets.** Keys and credentials are redacted before code reaches an AI chat, and flagged while you edit.
 - **Better AI answers.** The chat starts with your project's most important files, ranked by how widely they are imported, instead of whatever happens to be open.
 - **Predictable token use.** Context fits the budget you set, and you see the estimate before anything is sent.
-- **No setup, no account, no admin.** Free and local, and it works alongside your organisation's Copilot policies.
+- **No setup, no account, no admin.** Free and local. It doesn't read Copilot content exclusion settings, so list any excluded paths in `.maximinionignore`.
 - **You can check it.** An activity log records what was shared (paths and counts, never content), and a Security Status view shows each protection's live state.
 - **Faster onboarding.** Ask `@maximinion how is this project structured?` in Copilot Chat on day one.
 
