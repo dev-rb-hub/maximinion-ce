@@ -129,7 +129,7 @@ graph TB
 
 **Implementation note:** This diagram is an integration reference. The current packages provide the Refiner, Librarian, Manifest Generator, and Proxy Transport foundations; Tree-sitter parsing, the 0/1 knapsack selector, TLS interception, and analytics persistence are extension points or deployment concerns rather than claims about every current implementation detail.
 
-**Edition note:** Request interception and transparent context injection (the TLS listener and augmenter above) are planned for commercial editions. Community Edition delivers context on request instead: Copy for AI, the Context Pack, and the Copilot Chat integration ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)). See the [edition boundary](README.md#edition-boundary).
+**Edition note:** Request interception and transparent context injection (the TLS listener and augmenter above) are planned for commercial editions. Community Edition delivers context on request instead: Copy for AI, the Context Pack, the Copilot Chat integration ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)), and a planned local MCP server ([#63](https://github.com/dev-rb-hub/maximinion-ce/issues/63)). See the [edition boundary](README.md#edition-boundary).
 
 ---
 

@@ -65,6 +65,19 @@ describe('extension manifest', () => {
     );
   });
 
+  test('chat contributions match the code and are hidden when chat sharing is off', () => {
+    const chatSource = fs.readFileSync(path.join(root, 'src', 'chat', 'participant.ts'), 'utf8');
+    const [participant] = contributes.chatParticipants;
+    const [tool] = contributes.languageModelTools;
+    expect(chatSource).toContain(`CHAT_PARTICIPANT_ID = '${participant.id}'`);
+    expect(chatSource).toContain(`CONTEXT_TOOL_NAME = '${tool.name}'`);
+    expect(participant.commands.map((c: { name: string }) => c.name).sort()).toEqual(['cycles', 'pack', 'secrets']);
+    expect(participant.when).toBe('config.maximinion.chat.enabled');
+    expect(tool.when).toBe('config.maximinion.chat.enabled');
+    expect(tool.inputSchema.additionalProperties).toBe(false);
+    expect(manifest.engines.vscode).toBe('^1.95.0');
+  });
+
   // The VSIX ships without node_modules, so the bundle must not require files that weren't bundled.
   test('build script produces a self-contained bundle', async () => {
     const esbuild = await import('esbuild');

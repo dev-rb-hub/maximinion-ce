@@ -21,6 +21,7 @@ import { readForScan } from './guard/workspace-reader';
 import { ContextPackProvider, ContextPackSettings, DEFAULT_INCLUDE, DEFAULT_MAX_FILES } from './context-pack/provider';
 import { BUDGET_PRESETS, describeBudgetSize, languageForPath } from './context-pack/plan';
 import { DependencyGraphPanel } from './context-pack/graph-view';
+import { chatAvailable, ChatSettings, registerChat } from './chat/participant';
 
 export const CE_NOTICE =
   'MaxiMinion.AI Community Edition is provided completely free of charge for evaluation and individual use. ' +
@@ -743,6 +744,17 @@ function contextPackSettings(): ContextPackSettings {
   };
 }
 
+function chatSettings(): ChatSettings {
+  const config = getConfig();
+  return {
+    enabled: userSetting(config, 'chat.enabled', true),
+    budget: config.get<number>('tokenBudget', 8000),
+    scrubSecrets: userSetting(config, 'secretScrubbing.enabled', true),
+    compactWhitespace: config.get<boolean>('copyForAI.compactWhitespace', true),
+    minConfidence: userSetting(config, 'secretDiagnostics.minConfidence', 0.75),
+  };
+}
+
 function offerBudgetSetting(message: string): void {
   void warn(message, 'Change Budget').then((choice) => {
     if (choice === 'Change Budget') void setTokenBudget();
@@ -1029,6 +1041,7 @@ function currentPostureInputs(): PostureInputs {
     remoteModels: userSetting(config, 'semanticFolding.allowRemoteModels', false),
     trusted: vscode.workspace.isTrusted !== false,
     ignoredOverrides,
+    chat: { enabled: userSetting(config, 'chat.enabled', true), available: chatAvailable() },
   };
 }
 
@@ -1282,6 +1295,11 @@ export function activate(context: vscode.ExtensionContext): void {
       if (event.affectsConfiguration('maximinion.semanticFolding')) {
         scheduleFoldingEnforcement();
       }
+      if (event.affectsConfiguration('maximinion.chat.enabled') && chatSettings().enabled && !chatAvailable()) {
+        void info(
+          "Chat sharing is on, but this editor doesn't support VS Code's chat APIs (some VS Code forks don't), so @maximinion and #maximinionContext aren't available here. Copy for AI still works.",
+        );
+      }
       if (event.affectsConfiguration('maximinion.contextPack')) {
         contextPack.schedule();
       } else if (event.affectsConfiguration('maximinion.tokenBudget')) {
@@ -1331,6 +1349,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   diagnostics.refreshAll();
   statusBar.update();
+  registerChat(context, { pack: contextPack, activityLog, settings: chatSettings });
   void refreshFoldingStatus(false);
   showNoticeOnce(context);
 

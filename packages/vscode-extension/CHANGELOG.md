@@ -2,6 +2,25 @@
 
 All notable changes to the MaxiMinion VS Code extension are documented here.
 
+## 0.6.0
+
+### Added
+
+- **Copilot Chat** (#33): the **@maximinion** chat participant answers questions with your sanitized Context Pack and the chat model you selected. Files whose paths mention words in your question rank first, and the files used are shown as references. `@maximinion` alone lists the pack without sending anything to a model.
+- **@maximinion /secrets** lists likely secrets in the active file by line and type, without their values, and **/cycles** lists import cycles. Both run locally, with no model.
+- **#maximinionContext**: a tool that agent mode can use, or that you can add to a prompt, returning the sanitized Context Pack. VS Code asks you before each use. The model can ask for a smaller pack, never more than your token budget.
+- New setting `maximinion.chat.enabled` (on by default) in the **Context Pack** section. Turning it off hides `@maximinion` and the tool. It can only be changed in your user settings, so a workspace cannot turn chat sharing on.
+- The **Security** status shows whether chat sharing is on, off, or not available in this editor, and the activity log records every share with a chat model (paths and counts only).
+- New walkthrough step: **Use MaxiMinion in Copilot Chat**.
+
+### Security
+
+- Chat sharing reads files only through the guarded workspace reader, redacts likely secrets, and holds back files that contain hidden Unicode instead of sending them. The chat model is treated as an untrusted caller: tool input is validated, it cannot pick files, change settings or exceed your budget, and it is told that file contents are data, not instructions.
+
+### Changed
+
+- Requires VS Code 1.95 or later (for the chat participant and language model tool APIs).
+
 ## 0.5.0
 
 ### Added

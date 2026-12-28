@@ -149,6 +149,18 @@ describe('workspace settings files', () => {
       { key: 'semanticFolding.allowRemoteModels', attempted: false, effective: true, weakens: false, source: '.vscode/settings.json' },
     ]);
   });
+
+  test('flags a workspace turning chat sharing on, and not one turning it off', () => {
+    const on = [{ source: '.vscode/settings.json', settings: { 'maximinion.chat.enabled': true } }];
+    const off = [{ source: '.vscode/settings.json', settings: { 'maximinion.chat.enabled': false } }];
+
+    expect(findIgnoredOverrides(userConfig({ 'chat.enabled': false }), on)).toEqual([
+      { key: 'chat.enabled', attempted: true, effective: false, weakens: true, source: '.vscode/settings.json' },
+    ]);
+    expect(findIgnoredOverrides(userConfig(), off)).toEqual([
+      { key: 'chat.enabled', attempted: false, effective: true, weakens: false, source: '.vscode/settings.json' },
+    ]);
+  });
 });
 
 describe('security posture', () => {
@@ -160,6 +172,7 @@ describe('security posture', () => {
     remoteModels: false,
     trusted: true,
     ignoredOverrides: [],
+    chat: { enabled: true, available: true },
   };
   const row = (rows: ReturnType<typeof getSecurityPosture>, control: string) => rows.find((r) => r.control === control)!;
 
@@ -198,6 +211,19 @@ describe('security posture', () => {
     expect(row(getSecurityPosture({ ...inputs, remoteModels: true }), 'Remote models')).toMatchObject({
       state: 'off',
       status: expect.stringContaining('sends code to another host'),
+    });
+  });
+
+  test('shows whether AI chat sharing is on, off, unavailable, or unredacted', () => {
+    expect(row(getSecurityPosture(inputs), 'AI chat').state).toBe('on');
+    expect(row(getSecurityPosture({ ...inputs, chat: { enabled: false, available: true } }), 'AI chat')).toMatchObject({
+      state: 'off',
+      status: expect.stringContaining('share nothing'),
+    });
+    expect(row(getSecurityPosture({ ...inputs, chat: { enabled: true, available: false } }), 'AI chat').state).toBe('info');
+    expect(row(getSecurityPosture({ ...inputs, scrubbing: false }), 'AI chat')).toMatchObject({
+      state: 'warn',
+      status: expect.stringContaining('redaction is OFF'),
     });
   });
 
