@@ -4,6 +4,12 @@
 
 The Proxy Transport provides real-time context injection into LLMs and IDEs by implementing a transparent proxy layer that streams codebase manifests and manages live context selection. It bridges Phases 1-3 (Refiner, Librarian, Manifest Generator) with LLM APIs and IDE environments.
 
+> **Status and editions:** this package provides the context selection, session, cache, and transport foundations (MIT, Community Edition). Live integration is split by edition:
+> - **Community Edition** delivers context when the user or their AI assistant asks: the Copilot Chat participant and Context Pack tool ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)), then a local MCP server.
+> - **Commercial editions** (planned) add transparent context injection into AI requests through a local or hosted gateway, JetBrains integration, and team-shared context ([#45](https://github.com/dev-rb-hub/maximinion-ce/issues/45) for governance).
+>
+> The adapter, streaming, and IDE examples below describe the API design; they are not a released editor integration. See the [edition boundary](../README.md#edition-boundary).
+
 **Key Features:**
 - **Real-time Context Injection**: Stream selected code directly to LLM APIs
 - **IDE Integration**: VS Code, JetBrains, and other IDE support

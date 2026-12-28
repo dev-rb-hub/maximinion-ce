@@ -68,7 +68,7 @@ We transform your codebase into **high-density semantic payloads** via four prec
 ### Phase 4️⃣ : Proxy Transport Foundations 🚀
 **Context Selection and Transport APIs**
 - Context selection, session, cache, and transport message-handling foundations
-- IDE adapter interfaces; live VS Code and JetBrains integrations are not implemented yet
+- IDE adapter interfaces; live editor integration is not implemented yet (Community Edition: Copilot Chat integration, [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33); commercial editions: automatic context injection, see [Edition boundary](#edition-boundary))
 - **Result:** TypeScript APIs for context queries and transport integration
 
 📖 [Learn More →](docs/PHASE_4.md) | 🧪 Tests: 34/34 ✅
@@ -196,7 +196,7 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 - [docs/EXAMPLES/proxy-example.ts](docs/EXAMPLES/proxy-example.ts)
 
 **By Audience:**
-- 👨‍💻 Individual Developer? Start with [Quick Start](#quick-start) above, then [docs/GUIDES/local-setup.md](docs/GUIDES/local-setup.md)
+- 👨‍💻 Individual Developer? Start with [Quick Start](#-quick-start) above, then [docs/GUIDES/local-setup.md](docs/GUIDES/local-setup.md)
 - 🤝 Team Lead? See [ARCHITECTURE.md](ARCHITECTURE.md)
 - 🏢 Enterprise? See the [Pricing & Licensing](#-pricing--licensing) section below, or contact support@maximinion.ai
 - 🔬 Researcher? See [ARCHITECTURE.md](ARCHITECTURE.md) - includes algorithm citations
@@ -231,7 +231,9 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 ### Professional Edition ($29/month)
 - ✅ Everything in Community
 - ✅ Hosted cloud gateway
-- ✅ Live IDE integrations (VS Code + JetBrains)
+- ✅ Automatic context injection: a local or hosted gateway adds the sanitized Context Pack to AI requests without you asking
+- ✅ JetBrains integration
+- ✅ Team-shared Context Packs
 - ✅ 100 concurrent sessions, 500 manifests
 - ✅ Email support
 - 📍 **For:** Small teams, startups, consultants
@@ -243,6 +245,13 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 - ✅ Unlimited scale, custom integrations
 - ✅ SSO/SAML, RBAC, SLA 99.9%
 - 📍 **For:** Fortune 500, regulated industries, large teams
+
+### Edition boundary
+
+Professional and Enterprise editions are planned and not yet available.
+
+- **Community Edition** includes everything that runs on your machine when you, or your AI assistant, ask for it: Copy for AI, token estimates, secret warnings, the Context Pack, the dependency graph, and the planned Copilot Chat integration ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)) and local MCP server.
+- **Commercial editions** add what runs automatically, hosted, or across a team: automatic context injection into AI requests (the original Phase 4 proxy design), the hosted gateway, JetBrains, team-shared packs, and governance controls ([#45](https://github.com/dev-rb-hub/maximinion-ce/issues/45)).
 
 ## Licensing & Compliance
 
@@ -289,21 +298,22 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 | 🔜 Later | Context Pack: local embedding-based deduplication before budget selection | [#51](https://github.com/dev-rb-hub/maximinion-ce/issues/51) |
 | 🔜 Later | User-defined secret patterns and extra sensitive paths (user settings only) | [#44](https://github.com/dev-rb-hub/maximinion-ce/issues/44) |
 | 🔜 Later | Per-function semantic folding that keeps signatures | [#36](https://github.com/dev-rb-hub/maximinion-ce/issues/36) |
-| 🔜 Later | Copilot Chat / MCP integration on top of Proxy Transport | [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33) |
+| 🔜 Next (0.6.0) | Copilot Chat integration: `@maximinion` chat participant and a sanitized Context Pack tool for agent mode | [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33) |
+| 🔜 Later | Local MCP server exposing the sanitized Context Pack to other AI agents | — |
 
 ### Core libraries and commercial editions
 
 **Phase 1-3:** Core libraries implemented and covered by unit tests
 
-**Phase 4:** Context and transport foundations implemented; live IDE integration remains future work (see [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)).
+**Phase 4:** Context and transport foundations implemented. Live integration is split by edition: Copilot Chat and MCP in Community Edition ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)), automatic context injection in commercial editions (see [Edition boundary](#edition-boundary)).
 
-**Phase 5: The Evaluator** (2026)
+**Phase 5: The Evaluator** (Year 2)
 - Quality metrics & LLM reasoning scoring
 - A/B testing framework for algorithm tuning
 - Optimization engine
 - *Access:* Enterprise Edition
 
-**Phase 6: The Optimizer** (2026+)
+**Phase 6: The Optimizer** (Year 2+)
 - Adaptive algorithm fine-tuning
 - Model fine-tuning (SFT/DPO)
 - Dynamic importance re-weighting
@@ -360,13 +370,13 @@ npm run build  # Compile all packages
 ## 💬 FAQ
 
 **Q: Is MaxiMinion free?**  
-A: Yes, Community Edition (Phases 1-4) is MIT-licensed and free forever. Professional & Enterprise editions have paid tiers for managed hosting and proprietary features.
+A: Yes, Community Edition (Phases 1-4) is MIT-licensed and free forever. Professional & Enterprise editions are planned paid tiers for managed hosting, automatic context injection, team features, and proprietary features.
 
 **Q: Will my code be sent to MaxiMinion servers?**  
-A: No. Community Edition runs entirely locally. Professional/Enterprise use managed cloud servers (your choice of region, data stays encrypted).
+A: No. Community Edition runs entirely locally. The planned Professional/Enterprise editions will use managed cloud servers (your choice of region, data stays encrypted).
 
 **Q: Can I use this in production?**  
-A: The core packages have passing unit tests, but the Phase 4 live IDE integration is not implemented. Validate the specific workflow and security requirements before production use. Professional/Enterprise tiers include SLA guarantees and support.
+A: The core packages have passing unit tests, but live editor integration (Copilot Chat, [#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)) is not released yet. Validate the specific workflow and security requirements before production use. SLA guarantees and support are planned for the Professional/Enterprise editions.
 
 **Q: What's the learning curve?**  
 A: ~30 minutes for basic usage, ~2 hours for full system understanding. See [docs/index.md](docs/index.md).

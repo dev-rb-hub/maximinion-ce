@@ -1,6 +1,6 @@
 # @maximinion/proxy-transport
 
-Phase 4: The Proxy Transport — real-time context injection with IDE integration, streaming manifest-derived context to editors over a local transport server.
+Phase 4: The Proxy Transport — context selection, session, cache, and transport foundations for delivering manifest-derived context to editors and AI assistants. This package is the API layer; it is not a released editor integration. See the [edition boundary](https://github.com/dev-rb-hub/maximinion-ce#edition-boundary) for what Community Edition and the planned commercial editions build on it.
 
 ## Installation
 
