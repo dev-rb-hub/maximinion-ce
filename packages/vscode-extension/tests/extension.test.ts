@@ -1048,10 +1048,15 @@ describe('MaxiMinion VS Code commands', () => {
       onMessage({ command: 'showHelp' });
       onMessage({ command: 'runRefiner' });
       onMessage({ command: 'notAllowed' });
+      onMessage({ command: 'openDiscussions' });
 
       expect(mockVscode.commands.executeCommand).toHaveBeenCalledWith('maximinion.showHelp');
       expect(mockVscode.commands.executeCommand).toHaveBeenCalledWith('maximinion.runRefinerOnActiveFile');
       expect(mockVscode.commands.executeCommand).not.toHaveBeenCalledWith(undefined);
+      expect(fakeWebviewView.webview.html).toContain('data-command="openDiscussions"');
+      expect(mockVscode.env.openExternal).toHaveBeenCalledWith({
+        value: 'https://github.com/dev-rb-hub/maximinion-ce/discussions',
+      });
     });
   });
 
