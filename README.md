@@ -196,6 +196,7 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 - 🚀 [docs/GUIDES/deployment.md](docs/GUIDES/deployment.md) - Deployment & hosting options
 - 🔒 [docs/GUIDES/security.md](docs/GUIDES/security.md) - Data handling, secret detection, and safe use
 - 🛡️ [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md) - Threat model, trust boundaries, layered controls, known gaps
+- ❓ [docs/FAQ.md](docs/FAQ.md) - Secrets, Copilot Chat, token budgets: common questions answered
 - 🐛 [docs/GUIDES/troubleshooting.md](docs/GUIDES/troubleshooting.md) - Common issues & fixes
 
 **API Reference:**
@@ -377,6 +378,7 @@ npm run build  # Compile all packages
 | **npm Package** | [@maximinion/refiner](https://www.npmjs.com/package/@maximinion/refiner) |
 | **VS Code Extension** | [MaxiMinion on the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
 | **Documentation** | [docs/index.md](docs/index.md) |
+| **FAQ** | [docs/FAQ.md](docs/FAQ.md) |
 | **Issues & Bugs** | [GitHub Issues](https://github.com/dev-rb-hub/maximinion-ce/issues) |
 | **Discussions** | [GitHub Discussions](https://github.com/dev-rb-hub/maximinion-ce/discussions) |
 

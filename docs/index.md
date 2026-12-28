@@ -8,6 +8,7 @@ Welcome to the MaxiMinion.AI documentation hub. This guide helps you navigate al
 
 ### 🚀 Getting Started
 - **[README.md](../README.md)** - Project overview, problem statement, quick start
+- **[FAQ.md](FAQ.md)** - Secrets, Copilot Chat, token budgets: common questions answered
 - **[CONTRIBUTING.md](../CONTRIBUTORS.md)** - How to contribute code, report bugs, write docs
 
 ### 🏗️ Architecture & Design
@@ -328,6 +329,7 @@ maximinion.ai/
 ├── PHASE_3.md                   # Manifest Generator
 ├── PHASE_4.md                   # Proxy Transport
 ├── SECURITY_MODEL.md            # Threat model & layered security controls
+├── FAQ.md                       # Secrets, Copilot Chat, token budgets
 ├── GUIDES/
 │   ├── local-setup.md          # Development environment setup
 │   ├── deployment.md           # Deployment & hosting options
