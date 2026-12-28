@@ -31,6 +31,7 @@ export const CE_NOTICE =
 const NOTICE_STATE_KEY = 'maximinion.ceNoticeShown';
 const LICENSE_URL = 'https://github.com/dev-rb-hub/maximinion-ce/blob/main/LICENSE';
 export const HELP_URL = 'https://github.com/dev-rb-hub/maximinion-ce/blob/main/packages/vscode-extension/README.md';
+export const DISCUSSIONS_URL = 'https://github.com/dev-rb-hub/maximinion-ce/discussions';
 const WALKTHROUGH_ID = 'maximinion.maximinion#gettingStarted';
 const DIAGNOSTIC_SOURCE = 'MaxiMinion';
 const DIAGNOSTIC_SCHEMES = new Set(['file', 'untitled']);
@@ -1151,6 +1152,8 @@ class MaximinionSidebarProvider implements vscode.WebviewViewProvider {
       };
       if (message.command === 'openDocs') {
         void vscode.env.openExternal(vscode.Uri.parse(HELP_URL));
+      } else if (message.command === 'openDiscussions') {
+        void vscode.env.openExternal(vscode.Uri.parse(DISCUSSIONS_URL));
       } else if (message.command && commands[message.command]) {
         void vscode.commands.executeCommand(commands[message.command]);
       }
@@ -1249,7 +1252,7 @@ class MaximinionSidebarProvider implements vscode.WebviewViewProvider {
   <button class="secondary" data-command="openSettings">Open Settings</button>
 
   <h3>Help</h3>
-  <p><a data-command="showHelp">Get Started walkthrough</a> · <a data-command="openDocs">Documentation</a></p>
+  <p><a data-command="showHelp">Get Started walkthrough</a> · <a data-command="openDocs">Documentation</a> · <a data-command="openDiscussions">Questions &amp; ideas</a></p>
 
   <p class="notice">${CE_NOTICE} Secret detection is pattern-based; review output before sharing it.</p>
   <script nonce="${nonce}">

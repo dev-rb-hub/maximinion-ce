@@ -3,3 +3,6 @@ contact_links:
   - name: Questions & Discussion
     url: https://github.com/dev-rb-hub/maximinion-ce/discussions
     about: Ask usage questions or discuss ideas before filing an issue.
+  - name: Share an idea
+    url: https://github.com/dev-rb-hub/maximinion-ce/discussions/categories/ideas
+    about: Suggest a feature or vote on ideas for upcoming releases.

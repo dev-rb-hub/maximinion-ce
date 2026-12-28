@@ -2,7 +2,7 @@
   "name": "maximinion",
   "displayName": "MaxiMinion",
   "description": "Local-first context guard for AI coding: redact secrets, see token counts, pack the most important files within your token budget, share that pack with Copilot Chat (@maximinion, #maximinionContext), and see your dependency graph with circular imports highlighted.",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "publisher": "maximinion",
   "private": true,
   "license": "MIT",
@@ -11,6 +11,7 @@
     "url": "https://github.com/dev-rb-hub/maximinion-ce/issues",
     "email": "support@maximinion.ai"
   },
+  "qna": "https://github.com/dev-rb-hub/maximinion-ce/discussions",
   "repository": {
     "type": "git",
     "url": "https://github.com/dev-rb-hub/maximinion-ce"
@@ -310,7 +311,7 @@
           {
             "id": "chat",
             "title": "Use MaxiMinion in Copilot Chat",
-            "description": "Type **@maximinion** followed by a question in the Chat view to answer with your sanitized Context Pack, or add **#maximinionContext** to an agent-mode prompt. **/secrets** and **/cycles** check the active file and import graph locally. Turn chat sharing off with `maximinion.chat.enabled`.\n[Open Chat](command:workbench.action.chat.open)",
+            "description": "Try these first in the Chat view (signed in to Copilot): @maximinion how is this project structured? · @maximinion /secrets with a file open · in agent mode, Summarise this project #maximinionContext. Each shares your redacted Context Pack only when asked; /secrets and /cycles stay on your machine. Turn chat sharing off with maximinion.chat.enabled.\n[Open Chat](command:workbench.action.chat.open)",
             "media": {
               "markdown": "media/walkthrough/chat.md"
             },
@@ -332,7 +333,7 @@
           {
             "id": "settings",
             "title": "Tune MaxiMinion",
-            "description": "Adjust the token budget, warning sensitivity, whitespace compaction, and Refiner options. Every setting includes an explanation.\n[Open MaxiMinion Settings](command:maximinion.openSettings)",
+            "description": "Adjust the token budget, warning sensitivity, whitespace compaction, and Refiner options. Every setting includes an explanation.\n[Open MaxiMinion Settings](command:maximinion.openSettings)\n\nQuestions or ideas? [Join the Discussions](https://github.com/dev-rb-hub/maximinion-ce/discussions).",
             "media": {
               "markdown": "media/walkthrough/settings.md"
             },

@@ -13,6 +13,14 @@ In the Chat view, start a message with **@maximinion**:
 
 The answer comes from the model you have selected in the Chat view, so sign in to GitHub Copilot first; without a model, VS Code reports "Language model unavailable".
 
+## Try these first
+
+- `@maximinion how is this project structured?`
+- `@maximinion /secrets` with a file open
+- In agent mode: `Summarise this project #maximinionContext`
+
+Want a safe place to try? Open the [demo workspace](https://github.com/dev-rb-hub/maximinion-ce/tree/main/examples/demo): it has a fake key, an import cycle, and a hidden-Unicode file.
+
 ## Let the agent use it
 
 In agent mode, add **#maximinionContext** to a prompt, or let the agent pick the **MaxiMinion Context Pack** tool itself. Each time it is used, VS Code asks you first.

@@ -3,6 +3,7 @@
 [![Version](https://img.shields.io/visual-studio-marketplace/v/maximinion.maximinion)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion)
 [![Installs](https://img.shields.io/visual-studio-marketplace/i/maximinion.maximinion)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion)
 [![Rating](https://img.shields.io/visual-studio-marketplace/r/maximinion.maximinion)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion&ssr=false#review-details)
+[![Discussions](https://img.shields.io/github/discussions/dev-rb-hub/maximinion-ce)](https://github.com/dev-rb-hub/maximinion-ce/discussions)
 
 **MaxiMinion.AI** is a local-first context optimizer for AI-assisted coding.
 
@@ -27,7 +28,7 @@ Everything runs on your machine. Your source files are only changed if you apply
 - **You can check it.** An activity log records what was shared (paths and counts, never content), and a Security Status view shows each protection's live state.
 - **Faster onboarding.** Ask `@maximinion how is this project structured?` in Copilot Chat on day one.
 
-New here? Run **MaxiMinion: Get Started & Help** from the Command Palette for a short walkthrough.
+New here? Run **MaxiMinion: Get Started & Help** from the Command Palette for a short walkthrough, or open the [demo workspace](https://github.com/dev-rb-hub/maximinion-ce/tree/main/examples/demo) to try everything in a minute. Questions or ideas? Join the [Discussions](https://github.com/dev-rb-hub/maximinion-ce/discussions).
 
 ## Where to find MaxiMinion
 

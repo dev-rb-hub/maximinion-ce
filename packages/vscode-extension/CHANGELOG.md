@@ -2,6 +2,18 @@
 
 All notable changes to the MaxiMinion VS Code extension are documented here.
 
+## 0.6.2
+
+### Added
+
+- **Questions & ideas** link in the sidebar, and the Marketplace **Q & A** tab now points to [GitHub Discussions](https://github.com/dev-rb-hub/maximinion-ce/discussions).
+- A [demo workspace](https://github.com/dev-rb-hub/maximinion-ce/tree/main/examples/demo) with a fake key, an import cycle, and a hidden-Unicode file, linked from the README and walkthrough.
+- "Try these first" prompts in the Copilot Chat walkthrough step.
+
+### Fixed
+
+- The listing no longer says MaxiMinion works alongside Copilot policies: it does not read Copilot content exclusion settings, so list excluded paths in `.maximinionignore`.
+
 ## 0.6.1
 
 ### Changed

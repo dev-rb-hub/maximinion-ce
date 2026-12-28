@@ -5,6 +5,7 @@ Give AI coding assistants the right code without your secrets: local secret reda
 [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/maximinion.maximinion?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion)
 [![Installs](https://img.shields.io/visual-studio-marketplace/i/maximinion.maximinion)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion)
 [![Rating](https://img.shields.io/visual-studio-marketplace/r/maximinion.maximinion)](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion&ssr=false#review-details)
+[![Discussions](https://img.shields.io/github/discussions/dev-rb-hub/maximinion-ce)](https://github.com/dev-rb-hub/maximinion-ce/discussions)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Tests: 330/330 Passing](https://img.shields.io/badge/Tests-330%2F330-brightgreen.svg)](#)
@@ -98,7 +99,7 @@ We transform your codebase into **high-density semantic payloads** via four prec
 - ✅ TypeScript strict mode, full type coverage
 - ✅ Comprehensive documentation with 12+ Mermaid diagrams
 - ✅ Dual-licensed (MIT Phase 1-4, Commercial Phase 5-6)
-- 🧩 VS Code extension 0.6.1 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion): Copy for AI with token estimates, inline secret warnings, local sanitization, security guardrails, the Context Pack with a dependency graph and import cycle highlighting, and Copilot Chat (`@maximinion`, `#maximinionContext`)
+- 🧩 VS Code extension 0.6.2 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion): Copy for AI with token estimates, inline secret warnings, local sanitization, security guardrails, the Context Pack with a dependency graph and import cycle highlighting, and Copilot Chat (`@maximinion`, `#maximinionContext`)
 
 **Verified Capabilities:**
 - 🎯 **Privacy:** Pattern-based secret detection and redaction; review output before sharing
@@ -366,7 +367,7 @@ npm run build  # Compile all packages
 | Lines of Code | ~8,000 |
 | Dependencies | 548 packages audited, 0 known vulnerabilities |
 | License | MIT (Community), Commercial (Enterprise) |
-| VS Code Extension | 0.6.1 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
+| VS Code Extension | 0.6.2 on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
 
 ---
 
@@ -379,6 +380,7 @@ npm run build  # Compile all packages
 | **VS Code Extension** | [MaxiMinion on the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) |
 | **Documentation** | [docs/index.md](docs/index.md) |
 | **FAQ** | [docs/FAQ.md](docs/FAQ.md) |
+| **Demo workspace** | [examples/demo](examples/demo) |
 | **Issues & Bugs** | [GitHub Issues](https://github.com/dev-rb-hub/maximinion-ce/issues) |
 | **Discussions** | [GitHub Discussions](https://github.com/dev-rb-hub/maximinion-ce/discussions) |
 
@@ -437,7 +439,7 @@ MaxiMinion.AI stands on the shoulders of giants:
 
 ---
 
-**Status:** Core tests pass; VS Code extension 0.6.1 is published on the Visual Studio Marketplace
+**Status:** Core tests pass; VS Code extension 0.6.2 is published on the Visual Studio Marketplace
 
 **Last Updated:** 2026-12-21  
 **Maintained By:** MaxiMinion.AI Team
