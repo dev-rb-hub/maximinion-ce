@@ -372,7 +372,7 @@ packages/                        # Source code (5 packages)
 
 **Phases 1-3:** Core libraries implemented and covered by unit tests
 
-**Phase 4:** Context and transport foundations. The VS Code extension (0.6.0) runs locally and provides Copy for AI, token estimates, inline secret warnings, sanitization, the Context Pack (Librarian ranking within a token budget), a dependency graph with import cycle highlighting, and Copilot Chat sharing of the sanitized Context Pack. Live integration is split by edition:
+**Phase 4:** Context and transport foundations. The VS Code extension (0.6.1) runs locally and provides Copy for AI, token estimates, inline secret warnings, sanitization, the Context Pack (Librarian ranking within a token budget), a dependency graph with import cycle highlighting, and Copilot Chat sharing of the sanitized Context Pack. Live integration is split by edition:
 - *Community Edition:* Copilot Chat participant and Context Pack tool ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)), next a local MCP server for other agents ([#63](https://github.com/dev-rb-hub/maximinion-ce/issues/63)).
 - *Commercial editions:* automatic context injection into AI requests, hosted gateway, JetBrains, team-shared packs, governance ([#45](https://github.com/dev-rb-hub/maximinion-ce/issues/45)). See the [edition boundary](../README.md#edition-boundary).
 

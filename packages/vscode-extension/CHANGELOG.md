@@ -2,6 +2,14 @@
 
 All notable changes to the MaxiMinion VS Code extension are documented here.
 
+## 0.6.1
+
+### Changed
+
+- The Marketplace listing explains why teams use MaxiMinion and shows version, install and rating badges.
+- Listed in the Marketplace **Chat** category, so it shows up next to other chat extensions.
+- No changes to the extension's behaviour.
+
 ## 0.6.0
 
 ### Added
