@@ -11,7 +11,7 @@ In the Chat view, start a message with **@maximinion**:
 - `@maximinion /secrets` lists likely secrets in the active file, by line and type. Values are not shown, and nothing is sent to a model.
 - `@maximinion /cycles` lists import cycles in your workspace, also without a model.
 
-The answer comes from the model you have selected in the Chat view.
+The answer comes from the model you have selected in the Chat view, so sign in to GitHub Copilot first; without a model, VS Code reports "Language model unavailable".
 
 ## Let the agent use it
 

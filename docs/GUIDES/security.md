@@ -7,9 +7,9 @@ How MaxiMinion Community Edition handles your code, which secrets it detects, an
 Community Edition runs entirely on your machine.
 
 - **What it reads:** the files you choose to copy or analyse. The Context Pack view also reads source files in your open workspace (only once you open the view or copy the pack), through a guarded reader that skips credential files, binaries, large files, and anything outside the workspace. Add a `.maximinionignore` file to skip more.
-- **Where data goes:** to your clipboard when you use Copy for AI, Copy Context Pack, or Copy Sanitized File, to local preview tabs and output channels, and, only if you turn on semantic folding, to a local Ollama server at `http://localhost:11434`. Ollama cloud models, which Ollama forwards to another host, are refused unless you allow them in your user settings.
+- **Where data goes:** to your clipboard when you use Copy for AI, Copy Context Pack, or Copy Sanitized File, to local preview tabs and output channels, and, only if you turn on semantic folding, to a local Ollama server at `http://localhost:11434`. Ollama cloud models, which Ollama forwards to another host, are refused unless you allow them in your user settings. When you or your assistant use `@maximinion` or `#maximinionContext` in VS Code's chat, the redacted Context Pack is given to the chat model you selected (for example GitHub Copilot), as if you had pasted it there; turn this off with `maximinion.chat.enabled`.
 - **What it stores:** extension settings, a first-run notice flag, and the *MaxiMinion Activity* log (file paths and counts, never file content), which VS Code keeps with its logs for recent sessions.
-- **What it sends to MaxiMinion or third parties:** nothing. There is no telemetry and no cloud service in Community Edition.
+- **What it sends to MaxiMinion or third parties:** nothing of its own. There is no telemetry and no cloud service in Community Edition. Chat shares go only to the chat provider you already use in VS Code, and only when asked.
 
 ## Secret Detection & Redaction
 
@@ -57,7 +57,8 @@ const sanitizer = new Sanitizer({
 - **Protection settings are user-only.** Secret redaction and inline warning settings can only be changed in your user settings; a repository's `.vscode/settings.json` cannot turn them off.
 - **Credential files need confirmation.** Copy for AI asks before copying files such as `.env`, private keys, or Terraform state, and still redacts them if you go ahead.
 - **Hidden Unicode needs confirmation.** Copy for AI asks before copying text with bidirectional controls or invisible characters, which can hide instructions that an AI model still reads.
-- **Check the activity log.** **MaxiMinion: Show Activity Log** lists what was copied or sent, how many values were redacted, and what you declined.
+- **Check the activity log.** **MaxiMinion: Show Activity Log** lists what was copied, shared with a chat model, or sent, how many values were redacted, and what you declined.
+- **Chat sharing is on request.** `@maximinion` and `#maximinionContext` share only the redacted Context Pack, within your token budget; credential files are never read, files with hidden Unicode are held back, and VS Code asks before each tool call. `maximinion.chat.enabled` (user settings only) turns both off.
 - **Check the security status.** The sidebar's **Security** section and **MaxiMinion: Show Security Status** show each protection's live state, read from the code that enforces it.
 - **Restricted Mode works.** In untrusted folders, Copy for AI, warnings, and sanitization work, and semantic folding cannot be enabled by the workspace.
 - **Semantic folding is local and optional.** It is off by default and only talks to Ollama on `localhost`. Ollama cloud models (for example `gpt-oss:120b-cloud`) are refused, because Ollama would forward your code to another host; you can allow them with `maximinion.semanticFolding.allowRemoteModels` in your user settings (a workspace cannot). Summaries are lossy; review them.

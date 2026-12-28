@@ -174,7 +174,7 @@ All commands are in the Command Palette under **MaxiMinion:**.
 - Token counts are estimates (~4 characters per token). Actual counts vary by model.
 - MaxiMinion works in Restricted Mode (untrusted folders). Semantic folding can only be enabled from user settings until the workspace is trusted.
 - Secret protection settings (`secretScrubbing.enabled`, `secretDiagnostics.enabled`, `secretDiagnostics.minConfidence`) and `chat.enabled` can only be changed in your user settings. Values in a workspace's `.vscode/settings.json` are ignored, so a repository cannot turn redaction off or chat sharing on.
-- Requires VS Code 1.95 or later.
+- Requires VS Code 1.95 or later. `@maximinion` needs a chat model: sign in to GitHub Copilot (or another chat provider) first, or VS Code reports "Language model unavailable". Copy for AI and Copy Context Pack work without one.
 - The Refiner preview contains only the refined text (no report wrapper), so it can be copied straight into an LLM prompt with minimal token overhead. Full run details are in the **MaxiMinion** output channel.
 
 ## Install

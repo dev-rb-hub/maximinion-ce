@@ -224,7 +224,7 @@ See the [API reference](docs/API/) and [examples](docs/EXAMPLES/) for manifest g
 ### Community Edition (Free)
 - ✅ Core libraries for Phases 1-4
 - ✅ MIT License (perpetual)
-- ✅ Refiner CLI + local VS Code extension (Copy for AI, token estimates, inline secret warnings, Context Pack, dependency graph with import cycles)
+- ✅ Refiner CLI + local VS Code extension (Copy for AI, token estimates, inline secret warnings, Context Pack, dependency graph with import cycles, Copilot Chat `@maximinion`)
 - ✅ Local deployment only
 - 📍 **For:** Individuals, open-source projects, evaluation
 

@@ -222,6 +222,26 @@ const top = generator.getTopNodes(result.manifest, result.nodeMap, 50);
 
 ---
 
+## VS Code Extension: Copilot Chat
+
+### Issue: "Language model unavailable" when using @maximinion
+
+**Cause:** VS Code's chat has no model, usually because you are not signed in to GitHub Copilot in this VS Code profile (a new profile or `--user-data-dir` starts signed out). VS Code needs a model before it calls any chat participant, so even `/secrets` and `/cycles` fail.
+
+**Solution:** sign in with the **Accounts** icon (or the Chat view's **Sign in** button), pick a model in the Chat view's model picker, and try again. Copy for AI and Copy Context Pack work without a model.
+
+### Issue: @maximinion or #maximinionContext is missing
+
+**Cause:** `maximinion.chat.enabled` is off in your user settings, or the editor does not support VS Code's chat APIs (some VS Code forks), or VS Code is older than 1.95.
+
+**Solution:** check **MaxiMinion: Show Security Status** (the **AI chat** row says which), tick `maximinion.chat.enabled` in your **user** settings (workspace values are ignored), or update VS Code.
+
+### Issue: A file is missing from what the chat received
+
+**Cause:** It did not fit your token budget, it was held back because it contains hidden Unicode characters, or it is a credential file, which is never read.
+
+**Solution:** the chat response and the activity log list files that were left out or held back. Raise the budget with **MaxiMinion: Set Token Budget**, or use **Copy Context Pack** to review hidden Unicode.
+
 ## Phase 4: Proxy Transport
 
 ### Issue: IDE Extension Not Connecting
@@ -229,8 +249,9 @@ const top = generator.getTopNodes(result.manifest, result.nodeMap, 50);
 **Symptoms:** "Connection refused" in VS Code
 
 **Cause:** The Proxy Transport has no CLI and does not currently run a network
-server, and the VS Code extension does not connect to it (live context
-injection is not available yet).
+server, and the VS Code extension does not connect to it. The extension gives
+context to Copilot Chat directly (see above); automatic context injection is
+planned for commercial editions.
 
 **Solution:** Use the Proxy Transport in-process from TypeScript and check its health:
 ```typescript

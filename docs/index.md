@@ -206,7 +206,7 @@ flowchart LR
 ### Use Case 4: "I want to integrate context into my IDE"
 1. Start: [README.md](../README.md) - Overview
 2. Learn: [PHASE_4.md](PHASE_4.md) - Proxy transport foundations
-3. Try: [VS Code extension](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) - Install from the Marketplace for Copy for AI, token estimates, inline secret warnings, the Context Pack, and a dependency graph that highlights circular imports ([details](../packages/vscode-extension/README.md))
+3. Try: [VS Code extension](https://marketplace.visualstudio.com/items?itemName=maximinion.maximinion) - Install from the Marketplace for Copy for AI, token estimates, inline secret warnings, the Context Pack, a dependency graph that highlights circular imports, and `@maximinion` in Copilot Chat ([details](../packages/vscode-extension/README.md))
 4. Use in chat: ask `@maximinion` in Copilot Chat, or add `#maximinionContext` in agent mode, to give the chat your sanitized Context Pack ([#33](https://github.com/dev-rb-hub/maximinion-ce/issues/33)); other AI agents will get it through a local MCP server ([#63](https://github.com/dev-rb-hub/maximinion-ce/issues/63)); automatic context injection into AI requests is planned for commercial editions ([edition boundary](../README.md#edition-boundary))
 5. Advanced: [ARCHITECTURE.md](../ARCHITECTURE.md#phase-4-proxy-transport) - Planned integration architecture
 
@@ -349,7 +349,7 @@ packages/                        # Source code (5 packages)
 ├── librarian/
 ├── manifest-generator/
 ├── proxy-transport/
-└── vscode-extension/            # Local VS Code extension (Copy for AI, secret warnings, Context Pack, dependency graph)
+└── vscode-extension/            # Local VS Code extension (Copy for AI, secret warnings, Context Pack, dependency graph, Copilot Chat)
 ```
 
 ---
